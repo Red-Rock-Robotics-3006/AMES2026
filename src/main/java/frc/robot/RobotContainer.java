@@ -103,14 +103,17 @@ public class RobotContainer {
         endEffector.shootTestCommand()
       ))
       .onFalse(endEffector.stopEndEffectorCommand());
+    
+    driveStick.povDown().onTrue(
+      endEffector.intakeCommand()
+      ).onFalse(intake.stopIntakeCommand());
     driveStick.rightBumper()
-      .onTrue(Commands.sequence(
-        endEffector.intakeCommand(), 
-        intake.startIntakeCommand())
-      )
-      .onFalse(Commands.sequence(intake.stopIntakeCommand(), endEffector.stopEndEffectorCommand()));
-    driveStick.povDown().onTrue(intake.reverseIntakeCommand()).onFalse(intake.stopIntakeCommand());
-
+      .onTrue(endEffector.intakeCommand())
+      .onFalse(
+        Commands.sequence(
+          intake.stopIntakeCommand(),
+          endEffector.stopEndEffectorCommand()
+      ));
     driveStick.x()
       .onTrue(arm.goToTestPosCommand());
     // driveStick.leftTrigger(0.25)
@@ -121,11 +124,11 @@ public class RobotContainer {
     mechStick.povCenter()
       	.onTrue(Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.NONE)));
     mechStick.povUp()
-      .onTrue(Commands.runOnce(() -> {superstructure.setDockTarget(DockColumns.LEFT_MID);SmartDashboard.putNumber("Superstructure/dockTargetInt", superstructure.getIntDockCol(DockColumns.LEFT));}, superstructure))
+      .onTrue(Commands.runOnce(() -> {superstructure.setDockTarget(DockColumns.LEFT);SmartDashboard.putNumber("Superstructure/dockTargetInt", superstructure.getIntDockCol(DockColumns.LEFT));}, superstructure))
       .onFalse(Commands.runOnce(() -> {superstructure.setDockTarget(DockColumns.NONE);SmartDashboard.putNumber("Superstructure/dockTargetInt", -1);}, superstructure));
 
     mechStick.povLeft()
-      .onTrue(Commands.runOnce(() -> {superstructure.setDockTarget(DockColumns.LEFT);SmartDashboard.putNumber("Superstructure/dockTargetInt", superstructure.getIntDockCol(DockColumns.LEFT_MID));}, superstructure))
+      .onTrue(Commands.runOnce(() -> {superstructure.setDockTarget(DockColumns.LEFT_MID);SmartDashboard.putNumber("Superstructure/dockTargetInt", superstructure.getIntDockCol(DockColumns.LEFT_MID));}, superstructure))
       .onFalse(Commands.runOnce(() -> {superstructure.setDockTarget(DockColumns.NONE);SmartDashboard.putNumber("Superstructure/dockTargetInt", -1);}, superstructure));
 
     mechStick.povRight()

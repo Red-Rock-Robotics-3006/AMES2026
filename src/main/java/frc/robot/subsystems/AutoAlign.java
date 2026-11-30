@@ -85,7 +85,7 @@ public class AutoAlign extends SubsystemBase{
     }
     
     private double getAnglePID(double distTheta){
-        return MathUtil.clamp(pidTheta.calculate(0,distTheta), -this.maxRotationSpeed.getNumber(),this.maxRotationSpeed.getNumber());
+        return MathUtil.clamp(pidTheta.calculate(0,distTheta-Math.PI/2), -this.maxRotationSpeed.getNumber(),this.maxRotationSpeed.getNumber());
     }
 
 
@@ -147,7 +147,7 @@ public class AutoAlign extends SubsystemBase{
 
     public boolean alignedToTargetAngleOnly() {
         if(this.relativePose2d == null) return false;
-        return (Math.abs(this.relativePose2d.getRotation().getDegrees()) < this.rotationThreshold.getNumber()); 
+        return (Math.abs(this.relativePose2d.getRotation().getDegrees()-Math.PI/2) < this.rotationThreshold.getNumber()); 
     }
 
     public boolean alignedToTarget() {
