@@ -22,6 +22,7 @@ import frc.robot.subsystems.Autos;
 import frc.robot.subsystems.EndEffector;
 // import frc.robot.subsystems.EndEffectorPrototype;
 import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.LED;
 import frc.robot.subsystems.drivetrain.CommandSwerveDrivetrain;
 import frc.robot.subsystems.vision.Odometry;
 import redrocklib.logging.SmartDashboardNumber;
@@ -49,6 +50,7 @@ public class RobotContainer {
   private final Arm arm = Arm.getInstance();
   private final Odometry odometry = Odometry.getInstance();
   private final AutoAlign autoAlign = AutoAlign.getInstance();
+  private final LED led  = LED.getInstance();
   // private final Autos auto = new Auto();
   private final SwerveRequest.FieldCentric csdRequest = new SwerveRequest.FieldCentric().withDeadband(0.1);
   private final SlewRateLimiter rateLimiterX = new SlewRateLimiter(3);
@@ -90,13 +92,15 @@ public class RobotContainer {
     
     driveStick.rightStick().onTrue(Commands.runOnce(() ->csd.seedFieldCentric()));
 
-    driveStick.leftBumper().whileTrue(Commands.defer(() -> superstructure.fullAutoAlignCommand(), Set.of(csd))).onFalse(Commands.runOnce(()->{}, csd));
+    driveStick.leftBumper().whileTrue(Commands.defer(() -> superstructure.fullAutoAlignCommand(true), Set.of(csd))).onFalse(Commands.runOnce(()->{}, csd));
 
     // Drivestick bindings
     driveStick.rightTrigger(0.25) //Shoots with lerp
       .onTrue(
         superstructure.endEffectCommandBoth())
       .onFalse(endEffector.stopEndEffectorCommand());
+
+    driveStick.rightTrigger(.25).onTrue(Commands.runOnce(()->LED.scoring = true)).onFalse(Commands.runOnce(()->LED.scoring = false));
     
     driveStick.leftTrigger(0.25)
       .onTrue(Commands.sequence(
@@ -109,6 +113,7 @@ public class RobotContainer {
         intake.startIntakeCommand())
       )
       .onFalse(Commands.sequence(intake.stopIntakeCommand(), endEffector.stopEndEffectorCommand()));
+    driveStick.rightBumper().onTrue(Commands.runOnce(()->LED.intaking = true)).onFalse(Commands.runOnce(()->LED.intaking = false));
     driveStick.povDown().onTrue(intake.reverseIntakeCommand()).onFalse(intake.stopIntakeCommand());
 
     driveStick.x()
@@ -121,11 +126,11 @@ public class RobotContainer {
     mechStick.povCenter()
       	.onTrue(Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.NONE)));
     mechStick.povUp()
-      .onTrue(Commands.runOnce(() -> {superstructure.setDockTarget(DockColumns.LEFT_MID);SmartDashboard.putNumber("Superstructure/dockTargetInt", superstructure.getIntDockCol(DockColumns.LEFT));}, superstructure))
+      .onTrue(Commands.runOnce(() -> {superstructure.setDockTarget(DockColumns.LEFT_MID);SmartDashboard.putNumber("Superstructure/dockTargetInt", superstructure.getIntDockCol(DockColumns.LEFT_MID));}, superstructure))
       .onFalse(Commands.runOnce(() -> {superstructure.setDockTarget(DockColumns.NONE);SmartDashboard.putNumber("Superstructure/dockTargetInt", -1);}, superstructure));
 
     mechStick.povLeft()
-      .onTrue(Commands.runOnce(() -> {superstructure.setDockTarget(DockColumns.LEFT);SmartDashboard.putNumber("Superstructure/dockTargetInt", superstructure.getIntDockCol(DockColumns.LEFT_MID));}, superstructure))
+      .onTrue(Commands.runOnce(() -> {superstructure.setDockTarget(DockColumns.LEFT);SmartDashboard.putNumber("Superstructure/dockTargetInt", superstructure.getIntDockCol(DockColumns.LEFT));}, superstructure))
       .onFalse(Commands.runOnce(() -> {superstructure.setDockTarget(DockColumns.NONE);SmartDashboard.putNumber("Superstructure/dockTargetInt", -1);}, superstructure));
 
     mechStick.povRight()
