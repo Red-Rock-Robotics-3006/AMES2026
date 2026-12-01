@@ -42,12 +42,48 @@ public class Autos {
                     csd.followTrajectoryCmd("testSlow"),
                     superstructure.goToArmPosStaticCommand(RobotState.L3)
                 ),
+                csd.stopCommand(),
                 Commands.deadline(      //Shouldn't need autoalign auto should correctly align
                     Commands.waitSeconds(this.waitShootSec.getNumber()),
                     superstructure.endEffectCommandBoth()
                 ),
                 endEffector.stopEndEffectorCommand()
             );
+    }
+
+    public Command Blue2ShellNoAutoAlignAuto(){
+        return Commands.sequence(
+            Commands.parallel(
+                superstructure.goToArmPosStaticCommand(RobotState.L3),
+                csd.followTrajectoryCmd("B2Shell", 0)
+            ),
+            Commands.deadline(      //Shouldn't need autoalign auto should correctly align
+                Commands.waitSeconds(this.waitShootSec.getNumber()),
+                csd.stopCommand(),
+                superstructure.endEffectCommandBoth()
+            ),            
+            endEffector.stopEndEffectorCommand(),
+            Commands.parallel(
+                superstructure.goToArmPosStaticCommand(RobotState.SOURCE_SHELL),
+                csd.followTrajectoryCmd("B2Shell", 1)
+            ),
+            Commands.deadline(
+                Commands.waitSeconds(this.waitShootSec.getNumber()),
+                csd.stopCommand(),
+                endEffector.runIntakeTestCommand()
+            ),
+            endEffector.stopEndEffectorCommand(),
+            Commands.parallel(
+                superstructure.goToArmPosStaticCommand(RobotState.L2),
+                csd.followTrajectoryCmd("B2Shell", 2)
+            ),
+            Commands.deadline(      //Shouldn't need autoalign auto should correctly align
+                Commands.waitSeconds(this.waitShootSec.getNumber()),
+                csd.stopCommand(),
+                superstructure.endEffectStaticCommand()
+            ),
+            endEffector.stopEndEffectorCommand()
+        );
     }
 
     //Blue Side starts bottom corner shoots preloaded shell L3, source intakes shell and shoots it again L2
@@ -58,16 +94,15 @@ public class Autos {
                 superstructure.goToArmPosStaticCommand(RobotState.L3),
                 csd.followTrajectoryCmd("B2Shell", 0)
             ),
-            csd.stopCommand(),
 
             Commands.parallel(
                 Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.LEFT_MID)),
-                Commands.defer(() -> superstructure.fullAutoAlignCommand(), Set.of(csd))
+                Commands.defer(() -> superstructure.fullAutoAlignCommand(), Set.of(csd)).withTimeout(1)
             ).finallyDo(() -> superstructure.setDockTarget(DockColumns.NONE)),
-            csd.stopCommand(),
-
+            
             Commands.deadline(      
                 Commands.waitSeconds(this.waitShootSec.getNumber()),
+                csd.stopCommand(),
                 superstructure.endEffectCommandBoth()
             ),            
             endEffector.stopEndEffectorCommand(),
@@ -88,13 +123,11 @@ public class Autos {
                 superstructure.goToArmPosStaticCommand(RobotState.L2),
                 csd.followTrajectoryCmd("B2Shell", 2)
             ),
-            csd.stopCommand(),
 
             Commands.parallel(
                 Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.LEFT_MID)),
-                Commands.defer(() -> superstructure.fullAutoAlignCommand(), Set.of(csd))
+                Commands.defer(() -> superstructure.fullAutoAlignCommand(), Set.of(csd)).withTimeout(1)
             ).finallyDo(() -> superstructure.setDockTarget(DockColumns.NONE)),
-            csd.stopCommand(),
             
             Commands.deadline(     
                 Commands.waitSeconds(this.waitShootSec.getNumber()),

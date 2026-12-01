@@ -71,7 +71,8 @@ public class RobotContainer {
     chooser.setDefaultOption("noAuto", Commands.runOnce(() -> System.out.println("no auto")));
 
     chooser.addOption("testAuto", autos.testSlowAuto());
-    chooser.addOption("Blue2ShellAuto", autos.blue2ShellAuto());
+    chooser.addOption("Blue2ShellNoAutoalignAuto", autos.Blue2ShellNoAutoAlignAuto());
+    // chooser.addOption("Blue2ShellAuto", autos.blue2ShellAuto());
     chooser.addOption("Red2ShellAuto", autos.red2ShellAuto());
     chooser.addOption("Blue3ShellAuto", autos.blue3ShellAuto());
     chooser.addOption("Red3ShellAuto", autos.red3ShellAuto());
