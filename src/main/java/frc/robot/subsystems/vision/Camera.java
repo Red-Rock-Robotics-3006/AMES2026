@@ -21,12 +21,14 @@ import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Superstructure;
 import frc.robot.Superstructure.DockColumns;
 import redrocklib.logging.SmartDashboardBoolean;
 import redrocklib.logging.SmartDashboardNumber;
 
 
 public class Camera extends SubsystemBase{
+    private final Superstructure superstructure = Superstructure.getInstance();
     private PhotonCamera cam;
     private PhotonPipelineResult result;
     private PhotonTrackedTarget target;
@@ -37,6 +39,7 @@ public class Camera extends SubsystemBase{
     private Transform3d robotToCamera;
 
 
+    private double[] tagToTargetOffsets = {0, 0, 0, 0};
     private Pose3d[] tagPose3ds = { 
         new Pose3d(new Translation3d(9.3340855482, 5.0668855482, 0.6096), new Rotation3d(0, 0, Math.toRadians(45))), //red (roll: 90 deg, yaw: 135 deg)
         new Pose3d(new Translation3d(7.1251144518, 2.8579144518, 0.6096), new Rotation3d(0, 0, Math.toRadians(225)))  //blue (roll: 90 deg, yaw: 135 deg)  
@@ -60,8 +63,10 @@ public class Camera extends SubsystemBase{
 
 
     private Double distToTag = null;
+    private Double phi = null;
     private double cameraHeight; //meters
     private double cameraPitch; //radians
+
 
 
     //timetamp stuff for target
@@ -132,6 +137,18 @@ public class Camera extends SubsystemBase{
             : PhotonUtils.getYawToPose(robotPos, blueDockTargets[target]);
     }
 
+    //law of cosines sqrt(a^2 + b^2 - 2abcos(theta))
+    public Double getDistToPosNotFieldRelative(){
+        if(target == null) return null;
+        double a = tagToTargetOffsets[superstructure.getIntDockCol(superstructure.getDockColumn())];
+        return Math.sqrt(a*a + distToTag*distToTag - 2*a*distToTag*Math.cos(Units.degreesToRadians(phi)));
+    }
+
+    public Double getYawToPosNotFieldRelative(){
+        if(target == null) return null;
+        double a = tagToTargetOffsets[superstructure.getIntDockCol(superstructure.getDockColumn())];
+        return Math.asin((a*Math.sin(phi))/getDistToPosNotFieldRelative());
+    }
     //gives in error, so when at target will be 0
     public Pose2d getRelativePosToTarget(int target){
         if(robotPos == null) return null;
@@ -166,6 +183,7 @@ public class Camera extends SubsystemBase{
 
             target = result.hasTargets()? result.getBestTarget(): null;
             if(target != null){
+
                 SmartDashboard.putNumber("Camera/targetTag/-pitch", target.getPitch());
                 SmartDashboard.putNumber("Camera/targetTag/-area", target.getArea());
                 SmartDashboard.putNumber("Camera/targetTag/-ambiguity", target.getPoseAmbiguity());
@@ -182,6 +200,13 @@ public class Camera extends SubsystemBase{
         SmartDashboard.putBoolean("Camera/camera-latest-result", target != null);
 
         distToTag  = target == null? null: target.getBestCameraToTarget().getTranslation().getNorm();
+        phi = target == null
+            ? null
+            : superstructure.getIntDockCol(superstructure.getDockColumn()) == -1
+                ? null
+                : superstructure.getIntDockCol(superstructure.getDockColumn()) < 2 
+                    ? Math.PI/2 + target.getBestCameraToTarget().getRotation().getZ()
+                    : Math.PI/2 - target.getBestCameraToTarget().getRotation().getZ();
         
         Transform3d validTagMeasures = this.getValidTagMeasurements();
         if(validTagMeasures != null){
