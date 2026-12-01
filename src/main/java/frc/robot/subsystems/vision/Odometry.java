@@ -14,6 +14,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.math.numbers.N1; 
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Superstructure.DockColumns;
 import frc.robot.subsystems.drivetrain.CommandSwerveDrivetrain;
@@ -61,6 +62,14 @@ public class Odometry extends SubsystemBase{
         for(Camera cam: cameras){
             if(cam.getValidTagMeasurements() != null)
                 return cam.getRelativePosToTarget(target);
+        }
+        return null;
+    }
+
+    public Translation2d getRobotToTargetPosAllCams(int target){
+        for(Camera cam: cameras){
+            if(cam.getValidTagMeasurements() != null)
+                return cam.getRobotToTargetPos(target);
         }
         return null;
     }

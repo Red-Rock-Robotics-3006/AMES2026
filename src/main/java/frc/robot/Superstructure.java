@@ -125,14 +125,12 @@ public class Superstructure extends SubsystemBase{
         }
         
     }
-    public Command fullAutoAlignCommand(){
+    //TODO what does this do?
+    public Command fullAutoAlignCommand(boolean angleOnly){
         if(getIntDockCol(dockColumnTarget)!= -1 && !(this.dockColumnTarget != DockColumns.NONE || odometry.get2dDistToTargetAllCams(getIntDockCol(dockColumnTarget)) != null)){
-            // Logger.recordOutput("Superstructure/ Auto Aligning", false);
             return Commands.runOnce(()->{});
         }
-        // Logger.recordOutput("Superstructure/ Auto Aligning", true);
-        SmartDashboard.putBoolean("AutoAlign/accesed", true);
-        return autoAlign.autoAlignToTarget(true);
+        return autoAlign.autoAlignToTarget(angleOnly);
                 
     }
 
@@ -282,6 +280,7 @@ public class Superstructure extends SubsystemBase{
     }
     
     public Command endEffectCommandBoth(){
+
         return Commands.defer(
             () -> Commands.either(
                 endEffector.shootCommand(stateToVelocitySTATIC(this.wantedState)), 

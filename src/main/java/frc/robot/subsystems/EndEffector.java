@@ -195,6 +195,10 @@ public class EndEffector extends SubsystemBase{
         );
     }
 
+    public static boolean getHasShell(){
+        return getInstance().intakeState == IntakeState.INTAKE_SHELL;
+    }
+
 
     
     @Override

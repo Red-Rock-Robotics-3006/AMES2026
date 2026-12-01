@@ -94,27 +94,38 @@ public class AutoAlign extends SubsystemBase{
     
 
     //sets the target for odometry, resets the PID to clear stored values when aligning to something new, activates PID until aligned or interrupted(if interrupted sets velocities to 0) 
+    /** Auto aligns 
+     * 
+     * @param angleOnly when angleOnly is true it only auto aligns angle. else it aligns radially. 
+     * @return Command to Auto Align
+     */
     public Command autoAlignToTarget(boolean angleOnly){
-        return angleOnly ?
-            Commands.sequence(Commands.runOnce(() -> {}),
+        LED.autoAligning = true;
+        return angleOnly 
+            ? alignAngle()
+            : Commands.sequence(alignAngle(), 
+                Commands.sequence(Commands.runOnce(() -> {}),
+                    Commands.runOnce(() -> this.resetPID()),
+                    Commands.run(() -> this.alignX(), csd)
+                    .until(() -> this.alignedToTargetAngleOnly())).
+                    finallyDo(() -> stopAutoAlign())
+            );
+    }
+
+    public Command alignAngle(){
+        return
+        Commands.sequence(Commands.runOnce(() -> {}),
                 Commands.runOnce(() -> this.resetPID()),
                 Commands.run(() -> this.alignAngleOnly(), csd)
                 .until(() -> this.alignedToTargetAngleOnly())).
-                finallyDo(() -> stopAutoAlign())
-            :
-            Commands.sequence(Commands.runOnce(() -> {}),
-                Commands.runOnce(() -> this.resetPID()),
-                Commands.run(() -> this.align(), csd)
-                .until(() -> this.alignedToTarget())).
                 finallyDo(() -> stopAutoAlign());
     }
 
-    
+
 
     public void stopAutoAlign(){
-        SmartDashboard.putBoolean("AutoAlign/accesed", false);
-        SmartDashboard.putBoolean("AutoAlign/alignsAngleOnly", false);
         csd.setControl(swerveRequest.withVelocityX(0).withVelocityY(0).withRotationalRate(0));
+        LED.autoAligning = false;
     }
 
     
@@ -125,13 +136,10 @@ public class AutoAlign extends SubsystemBase{
         }
         
         double thetaRadians = this.relativePose2d.getRotation().getRadians();
-        SmartDashboard.putBoolean("AutoAlign/alignsAngleOnly", true);
         csd.setControl(swerveRequest.
                         withVelocityX(0).
                         withVelocityY(0).
                         withRotationalRate(getAnglePID(thetaRadians)));
-        SmartDashboard.putNumber("AutoAlign/commandedOmega", getAnglePID(thetaRadians));
-        SmartDashboard.putNumber("AutoAlign/measuredOmega", csd.getState().Speeds.omegaRadiansPerSecond);
     }
 
     //each tick this method runs while auto aligning. It takes in the dimensions boolean[], which has whether a certain component is aligning(true means aligning), and applies a request to the swerve if the cams have a valid robot pose.
@@ -142,8 +150,15 @@ public class AutoAlign extends SubsystemBase{
                         withVelocityX(getXPID(this.relativePose2d.getX())).
                         withVelocityY(getYPID(this.relativePose2d.getY())).
                         withRotationalRate(getAnglePID(this.relativePose2d.getRotation().getRadians())));
-        SmartDashboard.putNumber("AutoAlign/commandedOmega", getAnglePID(this.relativePose2d.getRotation().getRadians()));
-        SmartDashboard.putNumber("AutoAlign/measuredOmega", csd.getState().Speeds.omegaRadiansPerSecond);
+    }
+    //For radial align
+    private void alignX(){
+        if(this.relativePose2d == null) return;
+        csd.setControl(swerveRequest.
+                        withVelocityX(getXPID(this.relativePose2d.getX())).
+                        withVelocityY(0).
+                        withRotationalRate(0));
+        
     }
 
 
@@ -202,7 +217,9 @@ public class AutoAlign extends SubsystemBase{
             this.relativePose2d = null;
         }
         else{
-            this.relativePose2d = new Pose2d(distFromTarget * Math.cos(angleFromTarget), distFromTarget * Math.sin(angleFromTarget), yaw);
+            Translation2d translationFromTarget = odometry.getRobotToTargetPosAllCams(target);
+            translationFromTarget = translationFromTarget.minus(new Translation2d(0.6, 0));
+            this.relativePose2d = new Pose2d(translationFromTarget, yaw);
         }
 
         // this.relativePose2d = target != -1 ? odometry.getRelativePosToTargetAllCams(target): null;
