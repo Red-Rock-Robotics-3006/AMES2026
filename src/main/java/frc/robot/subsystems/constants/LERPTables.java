@@ -17,7 +17,7 @@ public class LERPTables {
         Map.entry(0.29, 650.0), 
         Map.entry(0.59, 900.0), 
         Map.entry(0.74, 970.0), 
-        Map.entry(0.95, 110.0)
+        Map.entry(0.95, 1100.0)
     );
 
     public static InterpolatingDoubleTreeMap l3RPSLerpTable = InterpolatingDoubleTreeMap.ofEntries(

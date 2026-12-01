@@ -205,7 +205,7 @@ public class Superstructure extends SubsystemBase{
             case L2:
                 return LERPTables.l2RPSLerpTable.get(dist);
             case L3:
-                return LERPTables.l2RPSLerpTable.get(dist);
+                return LERPTables.l3RPSLerpTable.get(dist);
             case INTAKING_CELL:
                 return this.intakingCellVel.getNumber();
             case INTAKING_SHELL:
@@ -268,14 +268,14 @@ public class Superstructure extends SubsystemBase{
     public Command endEffectCommand(){
         return Commands.defer(
             () -> this.endEffector.shootCommand(stateToVelocity(this.wantedState, this.distanceFromTarget)), 
-            Set.of(this)
+            Set.of(endEffector)
         );
     }
     
     public Command endEffectStaticCommand(){
         return Commands.defer(
-            () -> this.endEffector.shootCommand(stateToVelocitySTATIC(this.wantedState)), 
-            Set.of(this)
+            () -> endEffector.shootCommand(stateToVelocitySTATIC(this.wantedState)), 
+            Set.of(endEffector)
         );
     }
     
@@ -283,11 +283,11 @@ public class Superstructure extends SubsystemBase{
 
         return Commands.defer(
             () -> Commands.either(
-                this.endEffector.shootCommand(stateToVelocitySTATIC(this.wantedState)), 
-                this.endEffector.shootCommand(stateToVelocity(this.wantedState, this.distanceFromTarget)), 
+                endEffector.shootCommand(stateToVelocitySTATIC(this.wantedState)), 
+                endEffector.shootCommand(stateToVelocity(this.wantedState, this.distanceFromTarget)), 
                 () -> !seesTargetTag()
             ), 
-            Set.of(this)
+            Set.of(endEffector)
         );
     }
     //Superstructure-specific commands

@@ -11,6 +11,7 @@ import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
+import edu.wpi.first.util.datalog.IntegerArrayLogEntry;
 import edu.wpi.first.wpilibj.smartdashboard.*;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -32,6 +33,7 @@ public class EndEffector extends SubsystemBase{
 
     // private final Superstructure superstructure = Superstructure.getInstance();
     private final Arm arm = Arm.getInstance();
+    private final Intake intake = Intake.getInstance();
 
     private final RedRockTalon endEffectMotor = new RedRockTalon(31, "EndEffector/endEffectMotor"); //TODO
 
@@ -175,10 +177,14 @@ public class EndEffector extends SubsystemBase{
 
     public Command intakeCommand(){
         return new FunctionalCommand(
-            () -> this.setSpeed(intakeVelocity.getNumber()), 
+            () -> {
+                this.setSpeed(intakeVelocity.getNumber());
+                intake.startIntake();
+            },
             () -> {}, 
             (interrupted) -> {
                 this.stop();
+                intake.stopIntake();
                 if(!interrupted)
                     intakeState = IntakeState.INTAKE_SHELL;
             },
