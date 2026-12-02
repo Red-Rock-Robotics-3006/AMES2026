@@ -91,8 +91,6 @@ public class AutoAlign extends SubsystemBase{
     }
 
 
-    
-
     //sets the target for odometry, resets the PID to clear stored values when aligning to something new, activates PID until aligned or interrupted(if interrupted sets velocities to 0) 
     public Command autoAlignToTarget(boolean angleOnly){
         return angleOnly ?

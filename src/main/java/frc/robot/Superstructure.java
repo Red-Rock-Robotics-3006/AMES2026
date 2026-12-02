@@ -68,8 +68,8 @@ public class Superstructure extends SubsystemBase{
     
     //Static arm locations
     private SmartDashboardNumber shelfArmPos = new SmartDashboardNumber("ArmPoses/Positions/shelf", 0.12); 
-    private SmartDashboardNumber sourceShellArmPos = new SmartDashboardNumber("ArmPoses/Positions/source-shell", 0.5); //TODO
-    private SmartDashboardNumber sourceCellArmPos = new SmartDashboardNumber("ArmPoses/Positions/source-cell", 0.5); //TODO
+    private SmartDashboardNumber sourceShellArmPos = new SmartDashboardNumber("ArmPoses/Positions/source-shell", 0.47); //TODO
+    private SmartDashboardNumber sourceCellArmPos = new SmartDashboardNumber("ArmPoses/Positions/source-cell", 0.43); //TODO
     private SmartDashboardNumber stowArmPos = new SmartDashboardNumber("ArmPoses/Positions/stow", 0); 
     private SmartDashboardNumber intakeShellPos = new SmartDashboardNumber("ArmPoses/Positions/intake-shell-pos", 0.64); 
     private SmartDashboardNumber intakeCellPos = new SmartDashboardNumber("ArmPoses/Positions/intake-cell-pos", 0.59);

@@ -72,7 +72,7 @@ public class RobotContainer {
 
     chooser.addOption("testAuto", autos.testSlowAuto());
     chooser.addOption("Blue2ShellNoAutoalignAuto", autos.Blue2ShellNoAutoAlignAuto());
-    // chooser.addOption("Blue2ShellAuto", autos.blue2ShellAuto());
+    chooser.addOption("Blue2ShellAuto", autos.blue2ShellAuto());
     chooser.addOption("Red2ShellAuto", autos.red2ShellAuto());
     chooser.addOption("Blue3ShellAuto", autos.blue3ShellAuto());
     chooser.addOption("Red3ShellAuto", autos.red3ShellAuto());
@@ -156,39 +156,19 @@ public class RobotContainer {
     mechStick.rightBumper()
       .onTrue(superstructure.goToIntakePos())
       .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_SHELL));
-    // mechStick.rightBumper()
-	  //   .onTrue(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_CELL))
-    //   .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTERMEDIATE));
-    // mechStick.leftBumper()
-	  //   .onTrue(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_SHELL))
-    //   .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTERMEDIATE));
+    mechStick.leftBumper()
+	    .onTrue(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_CELL))
+      .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_SHELL));
 
-    mechStick.rightTrigger().onTrue(arm.zeroArmCommandMove());
-    mechStick.leftTrigger().onTrue(arm.goToTestPosCommand());
-    // mechStick.leftTrigger(0.25) 
-    //   .onTrue(
-    //     Commands.sequence(
-    //       superstructure.goToArmPosStaticCommand(RobotState.SOURCE_SHELL),
-    //       endEffector.intakeCommand()
-    //   ))
-    //   .onFalse(
-    //     Commands.sequence(
-    //       superstructure.goToArmPosStaticCommand(RobotState.INTERMEDIATE),
-    //       Commands.runOnce(() -> endEffector.stopEndEffectorCommand(), endEffector)
-    //     )   
-    //   );
-    // mechStick.rightTrigger(0.25) 
-    //   .onTrue(
-    //     Commands.sequence(
-    //       superstructure.goToArmPosStaticCommand(RobotState.SOURCE_CELL),
-    //       endEffector.intakeCommand()
-    //   ))
-    //   .onFalse(
-    //     Commands.sequence(
-    //       superstructure.goToArmPosStaticCommand(RobotState.INTERMEDIATE),
-    //       Commands.runOnce(() -> endEffector.stopEndEffectorCommand(), endEffector)
-    //     )   
-    //   ); 
+
+    mechStick.rightStick().onTrue(arm.zeroArmCommandMove());
+    // mechStick.leftTrigger().onTrue(arm.goToTestPosCommand());
+    mechStick.leftTrigger()
+	    .onTrue(superstructure.goToArmPosStaticCommand(RobotState.SOURCE_CELL))
+      .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTERMEDIATE));
+    mechStick.rightTrigger()
+	    .onTrue(superstructure.goToArmPosStaticCommand(RobotState.SOURCE_SHELL))
+      .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTERMEDIATE)); 
 	}
 
   private void configureTestBindings(){

@@ -95,47 +95,54 @@ public class Autos {
                 csd.followTrajectoryCmd("B2Shell", 0)
             ),
 
-            Commands.parallel(
-                Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.LEFT_MID)),
-                Commands.defer(() -> superstructure.fullAutoAlignCommand(), Set.of(csd)).withTimeout(1)
-            ).finallyDo(() -> superstructure.setDockTarget(DockColumns.NONE)),
+            Commands.sequence(
+                Commands.runOnce(() -> {
+                    superstructure.setDockTarget(DockColumns.LEFT_MID);
+                    SmartDashboard.putNumber("Superstructure/dockTargetInt", superstructure.getIntDockCol(DockColumns.LEFT_MID));
+                }, superstructure),
+                Commands.defer(() -> superstructure.fullAutoAlignCommand(), Set.of(csd)).withTimeout(4)
+            ).finallyDo(() -> {
+                superstructure.setDockTarget(DockColumns.NONE);
+                SmartDashboard.putNumber("Superstructure/dockTargetInt", -1);
+            }),
             
             Commands.deadline(      
                 Commands.waitSeconds(this.waitShootSec.getNumber()),
                 csd.stopCommand(),
                 superstructure.endEffectCommandBoth()
             ),            
-            endEffector.stopEndEffectorCommand(),
-
-            Commands.parallel(
-                superstructure.goToArmPosStaticCommand(RobotState.SOURCE_SHELL),
-                csd.followTrajectoryCmd("B2Shell", 1)
-            ),
-
-            Commands.deadline(
-                Commands.waitSeconds(this.waitIntakeSec.getNumber()),
-                endEffector.runIntakeTestCommand(),
-                csd.stopCommand()
-            ),
-            endEffector.stopEndEffectorCommand(),
-
-            Commands.parallel(
-                superstructure.goToArmPosStaticCommand(RobotState.L2),
-                csd.followTrajectoryCmd("B2Shell", 2)
-            ),
-
-            Commands.parallel(
-                Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.LEFT_MID)),
-                Commands.defer(() -> superstructure.fullAutoAlignCommand(), Set.of(csd)).withTimeout(1)
-            ).finallyDo(() -> superstructure.setDockTarget(DockColumns.NONE)),
-            
-            Commands.deadline(     
-                Commands.waitSeconds(this.waitShootSec.getNumber()),
-                superstructure.endEffectCommandBoth(),
-                csd.stopCommand()
-            ),
             endEffector.stopEndEffectorCommand()
         );
+
+        //     Commands.parallel(
+        //         superstructure.goToArmPosStaticCommand(RobotState.SOURCE_SHELL),
+        //         csd.followTrajectoryCmd("B2Shell", 1)
+        //     ),
+
+        //     Commands.deadline(
+        //         Commands.waitSeconds(this.waitIntakeSec.getNumber()),
+        //         endEffector.runIntakeTestCommand(),
+        //         csd.stopCommand()
+        //     ),
+        //     endEffector.stopEndEffectorCommand(),
+
+        //     Commands.parallel(
+        //         superstructure.goToArmPosStaticCommand(RobotState.L2),
+        //         csd.followTrajectoryCmd("B2Shell", 2)
+        //     ),
+
+        //     Commands.parallel(
+        //         Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.LEFT_MID)),
+        //         Commands.defer(() -> superstructure.fullAutoAlignCommand(), Set.of(csd)).withTimeout(1)
+        //     ).finallyDo(() -> superstructure.setDockTarget(DockColumns.NONE)),
+            
+        //     Commands.deadline(     
+        //         Commands.waitSeconds(this.waitShootSec.getNumber()),
+        //         superstructure.endEffectCommandBoth(),
+        //         csd.stopCommand()
+        //     ),
+        //     endEffector.stopEndEffectorCommand()
+        // );
     }
 
 

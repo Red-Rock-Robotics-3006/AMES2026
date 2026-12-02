@@ -67,11 +67,11 @@ public class Odometry extends SubsystemBase{
     @Override
     public void periodic(){
         //For autos adds vision measurement when close to game element to hopefully reduce shifting pos
-        for(Camera camera: cameras){
-            Pose2d pos = camera.getRobotPose2d();
-            if(pos != null)
-               csd.addVisionMeasurement(pos, camera.getLatestTimeStamp(), visionStdDevs);
-        }
+        // for(Camera camera: cameras){
+        //     Pose2d pos = camera.getRobotPose2d();
+        //     if(pos != null)
+        //        csd.addVisionMeasurement(pos, camera.getLatestTimeStamp(), visionStdDevs);
+        // }
         fieldPosAutos.setRobotPose(csd.getState().Pose);
         SmartDashboard.putData("CommandSwerveDrivetrain/fieldPosCsd", fieldPosAutos);
     }   
