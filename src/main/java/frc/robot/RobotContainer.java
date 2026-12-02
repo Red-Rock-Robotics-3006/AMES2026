@@ -55,6 +55,7 @@ public class RobotContainer {
   private final SlewRateLimiter rateLimiterY = new SlewRateLimiter(3);
   private SmartDashboardNumber maxTranslationProportion = new SmartDashboardNumber("CommandSwerveDrivetrain/maxTranslationProportion", 1);
   private SmartDashboardNumber maxRotationProportion = new SmartDashboardNumber("CommandSwerveDrivetrain/maxRotationProportion", 2);
+  private SmartDashboardNumber zeroingOffset = new SmartDashboardNumber("CommandSwerveDrivetrain/zeroingOffset", 1);
   
   private final static Autos autos = Autos.getInstance();
   private SendableChooser<Command> chooser = new SendableChooser<>();
@@ -92,6 +93,7 @@ public class RobotContainer {
     driveStick.rightStick().onTrue(Commands.runOnce(() ->csd.seedFieldCentric()));
 
     driveStick.leftBumper().whileTrue(Commands.defer(() -> superstructure.fullAutoAlignCommand(), Set.of(csd))).onFalse(Commands.runOnce(()->{}, csd));
+    driveStick.leftBumper().onTrue(Commands.runOnce(() -> SmartDashboard.putBoolean("Autos/isAuto",false)));
 
     // Drivestick bindings
     driveStick.rightTrigger(0.25) //Shoots with lerp

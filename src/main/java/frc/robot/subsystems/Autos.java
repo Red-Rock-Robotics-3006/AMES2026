@@ -97,6 +97,7 @@ public class Autos {
 
             Commands.sequence(
                 Commands.runOnce(() -> {
+                    SmartDashboard.putBoolean("Autos/isAuto", true);
                     superstructure.setDockTarget(DockColumns.LEFT_MID);
                     SmartDashboard.putNumber("Superstructure/dockTargetInt", superstructure.getIntDockCol(DockColumns.LEFT_MID));
                 }, superstructure),

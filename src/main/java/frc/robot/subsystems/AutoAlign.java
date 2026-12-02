@@ -67,6 +67,7 @@ public class AutoAlign extends SubsystemBase{
 
     //stupid 
     int isRed = 1;
+    int isAuto = 0;
 
     //The target exists to be used in the methods here; it gets set in the autoAlignToTarget method and gets interfaced by the odometry logic in periodic.
     private int target = -1;
@@ -88,7 +89,7 @@ public class AutoAlign extends SubsystemBase{
     }
     
     private double getAnglePID(double distTheta){
-        return MathUtil.clamp(pidTheta.calculate(0,distTheta+isRed*Math.PI/2 + offset.getNumber()), -this.maxRotationSpeed.getNumber(),this.maxRotationSpeed.getNumber());
+        return MathUtil.clamp(pidTheta.calculate(0,distTheta+isRed*isAuto*(Math.PI/2 + offset.getNumber())), -this.maxRotationSpeed.getNumber(),this.maxRotationSpeed.getNumber());
     }
 
 
@@ -148,7 +149,7 @@ public class AutoAlign extends SubsystemBase{
 
     public boolean alignedToTargetAngleOnly() {
         if(this.relativePose2d == null) return false;
-        return (Math.abs(this.relativePose2d.getRotation().getDegrees()+isRed*Math.PI/2 + offset.getNumber()) < this.rotationThreshold.getNumber()); 
+        return (Math.abs(this.relativePose2d.getRotation().getDegrees()+isRed*isAuto*(Math.PI/2 + offset.getNumber())) < this.rotationThreshold.getNumber()); 
     }
 
     public boolean alignedToTarget() {
@@ -186,6 +187,7 @@ public class AutoAlign extends SubsystemBase{
         updatePID();
         this.target = (int) SmartDashboard.getNumber("Superstructure/dockTargetInt", -1);
         isRed = SmartDashboard.getBoolean("Camera/is-red-alliance", false)?1:-1;
+        isAuto = SmartDashboard.getBoolean("Autos/isAuto", false)? 1:0;
         // Update odometry values
         Double distFromTarget = null;
         Double angleFromTarget = null;
