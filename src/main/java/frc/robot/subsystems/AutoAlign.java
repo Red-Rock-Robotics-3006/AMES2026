@@ -32,12 +32,13 @@ public class AutoAlign extends SubsystemBase{
     
     private Field2d field2d = new Field2d();
     
+    SmartDashboardNumber offset = new SmartDashboardNumber("AutoAlign/alignOffset", 0.1);
     //PID and movement
     private SmartDashboardNumber maxTranslationSpeed = new SmartDashboardNumber("AutoAlign/maxTranslationSpeed", .5);
     private SmartDashboardNumber maxRotationSpeed = new SmartDashboardNumber("AutoAlign/maxRotationSpeed", 3);
 
     private SmartDashboardNumber thetaP = new SmartDashboardNumber("AutoAlign/Theta/thetaP", 6);
-    private SmartDashboardNumber thetaD = new SmartDashboardNumber("AutoAlign/Theta/thetaD", 0.5);
+    private SmartDashboardNumber thetaD = new SmartDashboardNumber("AutoAlign/Theta/thetaD", 0.3);
     private PIDController pidTheta = new PIDController(thetaP.getNumber(), 0, thetaD.getNumber());
     
     private SmartDashboardNumber xP = new SmartDashboardNumber("AutoAlign/X/xP", 1);
@@ -87,7 +88,7 @@ public class AutoAlign extends SubsystemBase{
     }
     
     private double getAnglePID(double distTheta){
-        return MathUtil.clamp(pidTheta.calculate(0,distTheta+isRed*Math.PI/2), -this.maxRotationSpeed.getNumber(),this.maxRotationSpeed.getNumber());
+        return MathUtil.clamp(pidTheta.calculate(0,distTheta+isRed*Math.PI/2 + offset.getNumber()), -this.maxRotationSpeed.getNumber(),this.maxRotationSpeed.getNumber());
     }
 
 
@@ -147,7 +148,7 @@ public class AutoAlign extends SubsystemBase{
 
     public boolean alignedToTargetAngleOnly() {
         if(this.relativePose2d == null) return false;
-        return (Math.abs(this.relativePose2d.getRotation().getDegrees()+isRed*Math.PI/2) < this.rotationThreshold.getNumber()); 
+        return (Math.abs(this.relativePose2d.getRotation().getDegrees()+isRed*Math.PI/2 + offset.getNumber()) < this.rotationThreshold.getNumber()); 
     }
 
     public boolean alignedToTarget() {
