@@ -22,6 +22,7 @@ import frc.robot.subsystems.Autos;
 import frc.robot.subsystems.EndEffector;
 // import frc.robot.subsystems.EndEffectorPrototype;
 import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.LED;
 import frc.robot.subsystems.drivetrain.CommandSwerveDrivetrain;
 import frc.robot.subsystems.vision.Odometry;
 import redrocklib.logging.SmartDashboardNumber;
@@ -47,6 +48,7 @@ public class RobotContainer {
   private final Intake intake = Intake.getInstance();
   private final EndEffector endEffector = EndEffector.getInstance();
   private final Arm arm = Arm.getInstance();
+  private final LED led = LED.getInstance();
   private final Odometry odometry = Odometry.getInstance();
   private final AutoAlign autoAlign = AutoAlign.getInstance();
   // private final Autos auto = new Auto();
@@ -92,14 +94,16 @@ public class RobotContainer {
     
     driveStick.rightStick().onTrue(Commands.runOnce(() ->csd.seedFieldCentric()));
 
-    driveStick.leftBumper().whileTrue(Commands.defer(() -> superstructure.fullAutoAlignCommand(), Set.of(csd))).onFalse(Commands.runOnce(()->{}, csd));
-    driveStick.leftBumper().onTrue(Commands.runOnce(() -> SmartDashboard.putBoolean("Autos/isAuto",false)));
+    driveStick.leftBumper().whileTrue(Commands.defer(() -> superstructure.fullAutoAlignCommand(true), Set.of(csd))).onFalse(Commands.runOnce(()->{}, csd));
+    driveStick.leftBumper().onTrue(Commands.runOnce(() -> SmartDashboard.putBoolean("Autos/isAuto",false))).whileFalse(Commands.runOnce(()-> LED.autoAligning = false));
 
     // Drivestick bindings
     driveStick.rightTrigger(0.25) //Shoots with lerp
       .onTrue(
         superstructure.endEffectCommandBoth())
       .onFalse(endEffector.stopEndEffectorCommand());
+
+    driveStick.rightTrigger(.25).onTrue(Commands.runOnce(()->LED.scoring = true)).onFalse(Commands.runOnce(()->LED.scoring = false));
     
     driveStick.leftTrigger(0.25)
       .onTrue(Commands.sequence(
@@ -117,6 +121,7 @@ public class RobotContainer {
           intake.stopIntakeCommand(),
           endEffector.stopEndEffectorCommand()
       ));
+    driveStick.rightBumper().onTrue(Commands.runOnce(()->LED.intaking = true)).onFalse(Commands.runOnce(()->LED.intaking = false));
     driveStick.x()
       .onTrue(arm.goToTestPosCommand());
     // driveStick.leftTrigger(0.25)

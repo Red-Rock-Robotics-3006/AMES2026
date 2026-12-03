@@ -14,6 +14,7 @@ import edu.wpi.first.math.geometry.Pose3d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.util.sendable.Sendable;
@@ -42,7 +43,7 @@ public class Camera extends SubsystemBase{
         new Pose3d(new Translation3d(7.1251144518, 2.8579144518, 0.6096), new Rotation3d(0, 0, Math.toRadians(225)))  //blue (roll: 90 deg, yaw: 135 deg)  
     };
 
-    Rotation2d blueDockAngle = Rotation2d.fromDegrees(225);
+    static Rotation2d blueDockAngle = Rotation2d.fromDegrees(225);
     private Pose2d[] blueDockTargets = { //TODO use field cad
         new Pose2d(6.558322799,  3.3726817484, blueDockAngle), //furthest to the left facing dock
         new Pose2d(6.923765807, 3.0103228592, blueDockAngle),
@@ -50,7 +51,7 @@ public class Camera extends SubsystemBase{
         new Pose2d(7.6421862904, 2.2953930978, blueDockAngle)
     };
 
-    Rotation2d redDockAngle =  Rotation2d.fromDegrees(45);
+    static Rotation2d redDockAngle =  Rotation2d.fromDegrees(45);
     private Pose2d[] redDockTargets = {
         new Pose2d(9.8613397134, 4.5168199732, redDockAngle), //furthest to the left looking at the doc
         new Pose2d(9.5021361392, 4.8759766844,redDockAngle),
@@ -58,6 +59,11 @@ public class Camera extends SubsystemBase{
         new Pose2d(8.7837315308, 5.5943176404, redDockAngle)
     };
 
+    public static Rotation2d getDockAngle(){
+        return SmartDashboard.getBoolean("Camera/is-red-alliance", true)
+            ? redDockAngle
+            : blueDockAngle;
+    }
 
     private Double distToTag = null;
     private double cameraHeight; //meters
@@ -130,6 +136,13 @@ public class Camera extends SubsystemBase{
         return isRedAlliance.getValue()
             ? PhotonUtils.getYawToPose(robotPos, redDockTargets[target])
             : PhotonUtils.getYawToPose(robotPos, blueDockTargets[target]);
+    }
+
+    public Translation2d getRobotToTargetPos(int target){
+        if(robotPos == null) return null;
+        return isRedAlliance.getValue()
+            ? redDockTargets[target].relativeTo(robotPos).getTranslation()
+            : blueDockTargets[target].relativeTo(robotPos).getTranslation();
     }
 
     //gives in error, so when at target will be 0

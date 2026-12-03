@@ -31,6 +31,10 @@ public class EndEffector extends SubsystemBase{
 
     private IntakeState intakeState = IntakeState.NOTHING;
 
+    public static boolean getHasShell(){
+        return getInstance().intakeState == IntakeState.INTAKE_SHELL;
+    }
+
     // private final Superstructure superstructure = Superstructure.getInstance();
     private final Arm arm = Arm.getInstance();
     private final Intake intake = Intake.getInstance();
