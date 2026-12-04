@@ -89,7 +89,7 @@ public class Superstructure extends SubsystemBase{
     //LERP disable velocities
     SmartDashboardNumber staticL1Vel = new SmartDashboardNumber("EndEffectorSpeeds/staticL1Vel", 200);
     SmartDashboardNumber staticL2Vel = new SmartDashboardNumber("EndEffectorSpeeds/staticL2Vel", 650);
-    SmartDashboardNumber staticL3Vel = new SmartDashboardNumber("EndEffectorSpeeds/staticL3Vel", 1100);
+    SmartDashboardNumber staticL3Vel = new SmartDashboardNumber("EndEffectorSpeeds/staticL3Vel", 1000);
 
     //Odometry
     public static enum DockColumns{

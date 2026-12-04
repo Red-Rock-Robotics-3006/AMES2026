@@ -112,8 +112,10 @@ public class RobotContainer {
       .onFalse(endEffector.stopEndEffectorCommand());
     
     driveStick.povDown().onTrue(
-      endEffector.intakeCommand()
-      ).onFalse(intake.stopIntakeCommand());
+      Commands.sequence(
+        endEffector.outakeCommand(),
+        intake.reverseIntakeCommand()
+      )).onFalse(intake.stopIntakeCommand());
     driveStick.rightBumper()
       .onTrue(endEffector.intakeCommand())
       .onFalse(
@@ -172,10 +174,10 @@ public class RobotContainer {
     // mechStick.leftTrigger().onTrue(arm.goToTestPosCommand());
     mechStick.leftTrigger()
 	    .onTrue(superstructure.goToArmPosStaticCommand(RobotState.SOURCE_CELL))
-      .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTERMEDIATE));
+      .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_SHELL));
     mechStick.rightTrigger()
 	    .onTrue(superstructure.goToArmPosStaticCommand(RobotState.SOURCE_SHELL))
-      .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTERMEDIATE)); 
+      .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_SHELL)); 
 	}
 
   private void configureTestBindings(){
@@ -220,7 +222,7 @@ public class RobotContainer {
   }
 
   public double smoothenDriverInput(double x, SlewRateLimiter rateLimiter){
-    x = MathUtil.applyDeadband(x, 0.1);
+    x = MathUtil.applyDeadband(x, 0.05);
     x = x*x*x*0.5 + x*0.5;
     return rateLimiter.calculate(x);
   }

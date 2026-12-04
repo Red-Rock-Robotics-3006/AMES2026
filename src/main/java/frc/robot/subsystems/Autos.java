@@ -26,7 +26,7 @@ public class Autos {
     // private final AutoFactory factory;
 
 
-    private SmartDashboardNumber waitShootSec = new SmartDashboardNumber("Autos/shoot-wait", 1);
+    private SmartDashboardNumber waitShootSec = new SmartDashboardNumber("Autos/shoot-wait", 0.1);
     private SmartDashboardNumber waitIntakeSec = new SmartDashboardNumber("Autos/shoot-wait", 3);
 
 
@@ -89,16 +89,16 @@ public class Autos {
     //Blue Side starts bottom corner shoots preloaded shell L3, source intakes shell and shoots it again L2
     public Command blue2ShellAuto(){
         return Commands.sequence(
-            Commands.runOnce(() ->csd.seedFieldCentric()),
+            
             Commands.parallel(
                 superstructure.goToArmPosStaticCommand(RobotState.L3),
                 csd.followTrajectoryCmd("B2Shell", 0)
             ),
 
-            Commands.parallel(
+            Commands.sequence(
                 Commands.runOnce(() -> SmartDashboard.putBoolean("Autos/isAuto", true)),
                 Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.LEFT_MID)),
-                Commands.defer(() -> superstructure.fullAutoAlignCommand(true), Set.of(csd)).withTimeout(1)
+                Commands.defer(() -> AutoAlign.getInstance().autoAlignToTarget(true), Set.of(csd)).withTimeout(1)
             ).finallyDo(() -> superstructure.setDockTarget(DockColumns.NONE)),
             
             Commands.deadline(      
@@ -143,21 +143,20 @@ public class Autos {
     //Red Side starts bottom corner shoots preloaded shell L3, source intakes shell and shoots it again L2
     public Command red2ShellAuto(){
         return Commands.sequence(
-            Commands.runOnce(() ->csd.seedFieldCentric()),
+            
             Commands.parallel(
                 superstructure.goToArmPosStaticCommand(RobotState.L3),
                 csd.followTrajectoryCmd("R2Shell", 0)
             ),
-            csd.stopCommand(),
 
             Commands.parallel(
                 Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.LEFT_MID)),
                 Commands.defer(() -> superstructure.fullAutoAlignCommand(true), Set.of(csd))
             ).finallyDo(() -> superstructure.setDockTarget(DockColumns.NONE)),
-            csd.stopCommand(),
-
+            
             Commands.deadline(      
                 Commands.waitSeconds(this.waitShootSec.getNumber()),
+                csd.stopCommand(),
                 superstructure.endEffectCommandBoth()
             ),            
             endEffector.stopEndEffectorCommand(),
@@ -178,13 +177,11 @@ public class Autos {
                 superstructure.goToArmPosStaticCommand(RobotState.L2),
                 csd.followTrajectoryCmd("R2Shell", 2)
             ),
-            csd.stopCommand(),
 
             Commands.parallel(
                 Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.LEFT_MID)),
                 Commands.defer(() -> superstructure.fullAutoAlignCommand(true), Set.of(csd))
             ).finallyDo(() -> superstructure.setDockTarget(DockColumns.NONE)),
-            csd.stopCommand(),
             
             Commands.deadline(     
                 Commands.waitSeconds(this.waitShootSec.getNumber()),
@@ -197,21 +194,20 @@ public class Autos {
 
     public Command blue3ShellAuto(){
         return Commands.sequence(
-            Commands.runOnce(() ->csd.seedFieldCentric()),
+            
             Commands.parallel(
                 superstructure.goToArmPosStaticCommand(RobotState.L3),
                 csd.followTrajectoryCmd("B3Shell", 0)
             ),
-            csd.stopCommand(),
 
             Commands.parallel(
                 Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.LEFT_MID)),
                 Commands.defer(() -> superstructure.fullAutoAlignCommand(true), Set.of(csd))
             ).finallyDo(() -> superstructure.setDockTarget(DockColumns.NONE)),
-            csd.stopCommand(),
-
+            
             Commands.deadline(      
                 Commands.waitSeconds(this.waitShootSec.getNumber()),
+                csd.stopCommand(),
                 superstructure.endEffectCommandBoth()
             ),            
             endEffector.stopEndEffectorCommand(),
@@ -232,13 +228,11 @@ public class Autos {
                 superstructure.goToArmPosStaticCommand(RobotState.L1),
                 csd.followTrajectoryCmd("B3Shell", 2)
             ),
-            csd.stopCommand(),
 
             Commands.parallel(
                 Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.LEFT_MID)),
                 Commands.defer(() -> superstructure.fullAutoAlignCommand(true), Set.of(csd))
             ).finallyDo(() -> superstructure.setDockTarget(DockColumns.NONE)),
-            csd.stopCommand(),
 
             Commands.deadline(     
                 Commands.waitSeconds(this.waitShootSec.getNumber()),
@@ -263,16 +257,15 @@ public class Autos {
                 superstructure.goToArmPosStaticCommand(RobotState.L2),
                 csd.followTrajectoryCmd("B3Shell", 4)
             ),
-            csd.stopCommand(),
 
             Commands.parallel(
                 Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.LEFT_MID)),
                 Commands.defer(() -> superstructure.fullAutoAlignCommand(true), Set.of(csd))
             ).finallyDo(() -> superstructure.setDockTarget(DockColumns.NONE)),
-            csd.stopCommand(),
-
+            
             Commands.deadline(      
                 Commands.waitSeconds(this.waitShootSec.getNumber()),
+                csd.stopCommand(),
                 superstructure.endEffectCommandBoth()
             ),            
             endEffector.stopEndEffectorCommand()
@@ -281,21 +274,19 @@ public class Autos {
 
     public Command red3ShellAuto(){
         return Commands.sequence(
-            Commands.runOnce(() ->csd.seedFieldCentric()),
             Commands.parallel(
                 superstructure.goToArmPosStaticCommand(RobotState.L3),
                 csd.followTrajectoryCmd("R3Shell", 0)
             ),
-            csd.stopCommand(),
 
             Commands.parallel(
                 Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.LEFT_MID)),
                 Commands.defer(() -> superstructure.fullAutoAlignCommand(true), Set.of(csd))
             ).finallyDo(() -> superstructure.setDockTarget(DockColumns.NONE)),
-            csd.stopCommand(),
-
+            
             Commands.deadline(      
                 Commands.waitSeconds(this.waitShootSec.getNumber()),
+                csd.stopCommand(),
                 superstructure.endEffectCommandBoth()
             ),            
             endEffector.stopEndEffectorCommand(),
@@ -316,14 +307,12 @@ public class Autos {
                 superstructure.goToArmPosStaticCommand(RobotState.L1),
                 csd.followTrajectoryCmd("R3Shell", 2)
             ),
-            csd.stopCommand(),
 
             Commands.parallel(
                 Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.LEFT_MID)),
                 Commands.defer(() -> superstructure.fullAutoAlignCommand(true), Set.of(csd))
             ).finallyDo(() -> superstructure.setDockTarget(DockColumns.NONE)),
-            csd.stopCommand(),
-
+            
             Commands.deadline(     
                 Commands.waitSeconds(this.waitShootSec.getNumber()),
                 superstructure.endEffectCommandBoth(),
@@ -347,16 +336,15 @@ public class Autos {
                 superstructure.goToArmPosStaticCommand(RobotState.L2),
                 csd.followTrajectoryCmd("R3Shell", 4)
             ),
-            csd.stopCommand(),
 
             Commands.parallel(
                 Commands.runOnce(() -> superstructure.setDockTarget(DockColumns.LEFT_MID)),
                 Commands.defer(() -> superstructure.fullAutoAlignCommand(true), Set.of(csd))
             ).finallyDo(() -> superstructure.setDockTarget(DockColumns.NONE)),
-            csd.stopCommand(),
-
+            
             Commands.deadline(      
                 Commands.waitSeconds(this.waitShootSec.getNumber()),
+                csd.stopCommand(),
                 superstructure.endEffectCommandBoth()
             ),            
             endEffector.stopEndEffectorCommand()
@@ -365,16 +353,15 @@ public class Autos {
 
     public Command redShelf1(){
         return Commands.sequence(
-            Commands.runOnce(() ->csd.seedFieldCentric()),
 
             Commands.parallel(
                 superstructure.goToArmPosStaticCommand(RobotState.SHELF),
                 csd.followTrajectoryCmd("RShelf1", 0)
             ),
-            csd.stopCommand(),
-
+            
             Commands.deadline(
                 Commands.waitSeconds(waitShootSec.getNumber()),
+                csd.stopCommand(),
                 superstructure.endEffectCommandBoth() 
             ),
             endEffector.stopEndEffectorCommand()
@@ -383,16 +370,15 @@ public class Autos {
 
     public Command redShelf2(){
         return Commands.sequence(
-            Commands.runOnce(() ->csd.seedFieldCentric()),
 
             Commands.parallel(
                 superstructure.goToArmPosStaticCommand(RobotState.SHELF),
                 csd.followTrajectoryCmd("RShelf2", 0)
             ),
-            csd.stopCommand(),
-
+            
             Commands.deadline(
                 Commands.waitSeconds(waitShootSec.getNumber()),
+                csd.stopCommand(),
                 superstructure.endEffectCommandBoth() 
             ),
             endEffector.stopEndEffectorCommand()
@@ -401,16 +387,15 @@ public class Autos {
 
     public Command redShelf3(){
         return Commands.sequence(
-            Commands.runOnce(() ->csd.seedFieldCentric()),
 
             Commands.parallel(
                 superstructure.goToArmPosStaticCommand(RobotState.SHELF),
                 csd.followTrajectoryCmd("RShelf3", 0)
             ),
-            csd.stopCommand(),
-
+            
             Commands.deadline(
                 Commands.waitSeconds(waitShootSec.getNumber()),
+                csd.stopCommand(),
                 superstructure.endEffectCommandBoth() 
             ),
             endEffector.stopEndEffectorCommand()
@@ -419,34 +404,41 @@ public class Autos {
 
     public Command blueShelf1(){
         return Commands.sequence(
-            Commands.runOnce(() ->csd.seedFieldCentric()),
 
             Commands.parallel(
                 superstructure.goToArmPosStaticCommand(RobotState.SHELF),
                 csd.followTrajectoryCmd("BShelf1", 0)
             ),
-            csd.stopCommand(),
-
+            
+            Commands.waitSeconds(0.1),
             Commands.deadline(
                 Commands.waitSeconds(waitShootSec.getNumber()),
+                csd.stopCommand(),
                 superstructure.endEffectCommandBoth() 
             ),
-            endEffector.stopEndEffectorCommand()
+            endEffector.stopEndEffectorCommand(),
+
+            Commands.parallel(
+                superstructure.goToArmPosStaticCommand(RobotState.SHELF),
+                csd.followTrajectoryCmd("BShelf1", 1)
+            ),
+
+            csd.stopCommand().withTimeout(0.5),
+            Commands.runOnce(() ->csd.seedFieldCentric())
         );
     }
     
     public Command blueShelf2(){
         return Commands.sequence(
-            Commands.runOnce(() ->csd.seedFieldCentric()),
 
             Commands.parallel(
                 superstructure.goToArmPosStaticCommand(RobotState.SHELF),
                 csd.followTrajectoryCmd("BShelf2", 0)
             ),
-            csd.stopCommand(),
-
+            
             Commands.deadline(
                 Commands.waitSeconds(waitShootSec.getNumber()),
+                csd.stopCommand(),
                 superstructure.endEffectCommandBoth() 
             ),
             endEffector.stopEndEffectorCommand()
@@ -454,16 +446,15 @@ public class Autos {
     }
     public Command blueShelf3(){
         return Commands.sequence(
-            Commands.runOnce(() ->csd.seedFieldCentric()),
 
             Commands.parallel(
                 superstructure.goToArmPosStaticCommand(RobotState.SHELF),
                 csd.followTrajectoryCmd("BShelf3", 0)
             ),
-            csd.stopCommand(),
-
+            
             Commands.deadline(
                 Commands.waitSeconds(waitShootSec.getNumber()),
+                csd.stopCommand(),
                 superstructure.endEffectCommandBoth() 
             ),
             endEffector.stopEndEffectorCommand()

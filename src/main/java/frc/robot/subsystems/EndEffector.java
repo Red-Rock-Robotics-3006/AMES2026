@@ -50,6 +50,8 @@ public class EndEffector extends SubsystemBase{
     private SmartDashboardNumber testSpeed = new SmartDashboardNumber("EndEffector/test-speed", 1000);
     private SmartDashboardNumber testIntakeSpeed = new SmartDashboardNumber("EndEffector/test-intake-speed", -220);
 
+    private static SmartDashboardNumber lerpOffset = new SmartDashboardNumber("LERPTables/lerpOffset", 0);
+
     private boolean accessedSpeed = false;
 
     public EndEffector(){
@@ -101,7 +103,9 @@ public class EndEffector extends SubsystemBase{
         endEffectMotor.motor.setControl(new CoastOut());
     }
 
-
+    public static double getLerpOffset(){
+        return lerpOffset.getNumber();
+    }
     //Other Methods
     public boolean atWantedVelocity(double velocity){
         return Math.abs(

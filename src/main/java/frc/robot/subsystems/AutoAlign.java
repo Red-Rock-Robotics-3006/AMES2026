@@ -13,6 +13,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import frc.robot.subsystems.vision.Odometry;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -40,7 +41,7 @@ public class AutoAlign extends SubsystemBase{
     private SmartDashboardNumber thetaP = new SmartDashboardNumber("AutoAlign/Theta/thetaP", 6);
     private SmartDashboardNumber thetaD = new SmartDashboardNumber("AutoAlign/Theta/thetaD", 0.3);
     private PIDController pidTheta = new PIDController(thetaP.getNumber(), 0, thetaD.getNumber());
-    private SmartDashboardNumber kS = new SmartDashboardNumber("AutoAlign/Theta/kS", 0.1);
+    private SmartDashboardNumber kS = new SmartDashboardNumber("AutoAlign/Theta/kS", 0);
     
     private SmartDashboardNumber xP = new SmartDashboardNumber("AutoAlign/X/xP", 1);
     private SmartDashboardNumber xD = new SmartDashboardNumber("AutoAlign/X/xD", 0);
@@ -164,7 +165,7 @@ public class AutoAlign extends SubsystemBase{
 
     public boolean alignedToTargetAngleOnly() {
         if(this.relativePose2d == null) return false;
-        return (Math.abs(this.relativePose2d.getRotation().getDegrees()-isRed*isAuto*(Math.PI/2 + offset.getNumber())) < this.rotationThreshold.getNumber()); 
+        return (Math.abs(this.relativePose2d.getRotation().getRadians()-isRed*isAuto*(Math.PI/2 + offset.getNumber())) < Units.degreesToRadians(this.rotationThreshold.getNumber())); 
     }
 
     public boolean alignedToTarget() {
