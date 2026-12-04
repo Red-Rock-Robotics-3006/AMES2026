@@ -18,6 +18,7 @@ import frc.robot.subsystems.AutoAlign;
 import frc.robot.subsystems.EndEffector;
 import frc.robot.subsystems.vision.Odometry;
 import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.LED;
 // import frc.robot.subsystems.LED;
 import frc.robot.subsystems.EndEffector.IntakeState;
 import frc.robot.subsystems.constants.LERPTables;
@@ -68,8 +69,8 @@ public class Superstructure extends SubsystemBase{
     
     //Static arm locations
     private SmartDashboardNumber shelfArmPos = new SmartDashboardNumber("ArmPoses/Positions/shelf", 0.12); 
-    private SmartDashboardNumber sourceShellArmPos = new SmartDashboardNumber("ArmPoses/Positions/source-shell", 0.5); //TODO
-    private SmartDashboardNumber sourceCellArmPos = new SmartDashboardNumber("ArmPoses/Positions/source-cell", 0.5); //TODO
+    private SmartDashboardNumber sourceShellArmPos = new SmartDashboardNumber("ArmPoses/Positions/source-shell", 0.47); //TODO
+    private SmartDashboardNumber sourceCellArmPos = new SmartDashboardNumber("ArmPoses/Positions/source-cell", 0.43); //TODO
     private SmartDashboardNumber stowArmPos = new SmartDashboardNumber("ArmPoses/Positions/stow", 0); 
     private SmartDashboardNumber intakeShellPos = new SmartDashboardNumber("ArmPoses/Positions/intake-shell-pos", 0.64); 
     private SmartDashboardNumber intakeCellPos = new SmartDashboardNumber("ArmPoses/Positions/intake-cell-pos", 0.59);
@@ -88,7 +89,7 @@ public class Superstructure extends SubsystemBase{
     //LERP disable velocities
     SmartDashboardNumber staticL1Vel = new SmartDashboardNumber("EndEffectorSpeeds/staticL1Vel", 200);
     SmartDashboardNumber staticL2Vel = new SmartDashboardNumber("EndEffectorSpeeds/staticL2Vel", 650);
-    SmartDashboardNumber staticL3Vel = new SmartDashboardNumber("EndEffectorSpeeds/staticL3Vel", 1100);
+    SmartDashboardNumber staticL3Vel = new SmartDashboardNumber("EndEffectorSpeeds/staticL3Vel", 1000);
 
     //Odometry
     public static enum DockColumns{
@@ -125,15 +126,14 @@ public class Superstructure extends SubsystemBase{
         }
         
     }
-    //TODO what does this do?
-    public Command fullAutoAlignCommand(){
+    public Command fullAutoAlignCommand(boolean angleOnly){
         if(getIntDockCol(dockColumnTarget)!= -1 && !(this.dockColumnTarget != DockColumns.NONE || odometry.get2dDistToTargetAllCams(getIntDockCol(dockColumnTarget)) != null)){
             // Logger.recordOutput("Superstructure/ Auto Aligning", false);
             return Commands.runOnce(()->{});
         }
         // Logger.recordOutput("Superstructure/ Auto Aligning", true);
-        SmartDashboard.putBoolean("AutoAlign/accesed", true);
-        return autoAlign.autoAlignToTarget(true);
+        // SmartDashboard.putBoolean("AutoAlign/accesed", true);
+        return autoAlign.autoAlignToTarget(angleOnly);
                 
     }
 
@@ -208,7 +208,7 @@ public class Superstructure extends SubsystemBase{
             case L2:
                 return LERPTables.l2RPSLerpTable.get(dist);
             case L3:
-                return LERPTables.l2RPSLerpTable.get(dist);
+                return LERPTables.l3RPSLerpTable.get(dist);
             case INTAKING_CELL:
                 return this.intakingCellVel.getNumber();
             case INTAKING_SHELL:
@@ -264,20 +264,34 @@ public class Superstructure extends SubsystemBase{
             : arm.atWantedArmPos(stateToArmPosStatic(wantedState));
     }
 
+    public boolean seesTargetTag(){
+        return this.distanceFromTarget != -1;
+    }
+
     public Command endEffectCommand(){
         return Commands.defer(
             () -> this.endEffector.shootCommand(stateToVelocity(this.wantedState, this.distanceFromTarget)), 
-            Set.of(this)
+            Set.of(endEffector)
         );
     }
     
     public Command endEffectStaticCommand(){
         return Commands.defer(
-            () -> this.endEffector.shootCommand(stateToVelocitySTATIC(this.wantedState)), 
-            Set.of(this)
+            () -> endEffector.shootCommand(stateToVelocitySTATIC(this.wantedState)), 
+            Set.of(endEffector)
         );
     }
     
+    public Command endEffectCommandBoth(){
+        return Commands.defer(
+            () -> Commands.either(
+                endEffector.shootCommand(stateToVelocitySTATIC(this.wantedState)), 
+                endEffector.shootCommand(stateToVelocity(this.wantedState, this.distanceFromTarget)), 
+                () -> !seesTargetTag()
+            ), 
+            Set.of(endEffector)
+        );
+    }
     //Superstructure-specific commands
     
     public void setWantedRobotState(RobotState state){
@@ -344,10 +358,14 @@ public class Superstructure extends SubsystemBase{
     }
     
     public Command goToIntakePos(){
-        if(endEffector.getIntakeState() == IntakeState.NOTHING)
-            return this.goToArmPosStaticCommand(RobotState.INTAKING_SHELL);
-        else
-        return this.goToArmPosStaticCommand(RobotState.INTAKING_CELL);
+        return Commands.defer(
+            () -> Commands.either(
+                this.goToArmPosStaticCommand(RobotState.INTAKING_SHELL), 
+                this.goToArmPosStaticCommand(RobotState.INTAKING_CELL), 
+                () -> endEffector.getIntakeState() == IntakeState.NOTHING
+            ),
+            Set.of(arm)
+        );
     }
     
     public Command idleCommand(){

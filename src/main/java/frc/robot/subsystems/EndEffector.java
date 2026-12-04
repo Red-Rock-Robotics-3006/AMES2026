@@ -11,6 +11,7 @@ import com.ctre.phoenix6.signals.FeedbackSensorSourceValue;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
+import edu.wpi.first.util.datalog.IntegerArrayLogEntry;
 import edu.wpi.first.wpilibj.smartdashboard.*;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -30,8 +31,13 @@ public class EndEffector extends SubsystemBase{
 
     private IntakeState intakeState = IntakeState.NOTHING;
 
+    public static boolean getHasShell(){
+        return getInstance().intakeState == IntakeState.INTAKE_SHELL;
+    }
+
     // private final Superstructure superstructure = Superstructure.getInstance();
     private final Arm arm = Arm.getInstance();
+    private final Intake intake = Intake.getInstance();
 
     private final RedRockTalon endEffectMotor = new RedRockTalon(31, "EndEffector/endEffectMotor"); //TODO
 
@@ -40,9 +46,11 @@ public class EndEffector extends SubsystemBase{
     private SmartDashboardNumber intakeVelocity = new SmartDashboardNumber("EndEffector/intaking-velocity", -200);
     private SmartDashboardNumber outakeVelocity = new SmartDashboardNumber("EndEffector/outaking-velocity", 500);
     private SmartDashboardNumber keepPieceInSpeed = new SmartDashboardNumber("EndEffector/keep-pieces-in-end-effector-velocity", 10);
-    private SmartDashboardNumber currentLimit = new SmartDashboardNumber("EndEffector/current-limit", 130);
-    private SmartDashboardNumber testSpeed = new SmartDashboardNumber("EndEffector/test-speed", 2500);
+    private SmartDashboardNumber currentLimit = new SmartDashboardNumber("EndEffector/current-limit", 150);
+    private SmartDashboardNumber testSpeed = new SmartDashboardNumber("EndEffector/test-speed", 1000);
     private SmartDashboardNumber testIntakeSpeed = new SmartDashboardNumber("EndEffector/test-intake-speed", -220);
+
+    private static SmartDashboardNumber lerpOffset = new SmartDashboardNumber("LERPTables/lerpOffset", 0);
 
     private boolean accessedSpeed = false;
 
@@ -95,7 +103,9 @@ public class EndEffector extends SubsystemBase{
         endEffectMotor.motor.setControl(new CoastOut());
     }
 
-
+    public static double getLerpOffset(){
+        return lerpOffset.getNumber();
+    }
     //Other Methods
     public boolean atWantedVelocity(double velocity){
         return Math.abs(
@@ -106,6 +116,10 @@ public class EndEffector extends SubsystemBase{
 
     public IntakeState getIntakeState(){
         return intakeState;
+    }
+
+    public void setIntakeState(IntakeState intakeState){
+        this.intakeState = intakeState;
     }
 
     //Commands
@@ -171,10 +185,14 @@ public class EndEffector extends SubsystemBase{
 
     public Command intakeCommand(){
         return new FunctionalCommand(
-            () -> this.setSpeed(intakeVelocity.getNumber()), 
+            () -> {
+                this.setSpeed(intakeVelocity.getNumber());
+                intake.startIntake();
+            },
             () -> {}, 
             (interrupted) -> {
                 this.stop();
+                intake.stopIntake();
                 if(!interrupted)
                     intakeState = IntakeState.INTAKE_SHELL;
             },

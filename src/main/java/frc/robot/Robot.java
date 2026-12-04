@@ -7,6 +7,7 @@ package frc.robot;
 import java.lang.StackWalker.Option;
 
 import edu.wpi.first.wpilibj.TimedRobot;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import frc.robot.subsystems.Arm;
@@ -64,7 +65,8 @@ public class Robot extends TimedRobot {
       m_autonomousCommand.cancel();
     }
     // superstructure.initializeBot();
-    arm.zeroArmCommandMove();
+    // arm.zeroArmCommandMove();
+    SmartDashboard.putBoolean("Autos/isAuto",false);
   }
 
   @Override

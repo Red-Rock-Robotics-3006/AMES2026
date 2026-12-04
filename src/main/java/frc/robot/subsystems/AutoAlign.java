@@ -13,6 +13,7 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import frc.robot.subsystems.vision.Odometry;
 import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.math.util.Units;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -32,13 +33,15 @@ public class AutoAlign extends SubsystemBase{
     
     private Field2d field2d = new Field2d();
     
+    SmartDashboardNumber offset = new SmartDashboardNumber("AutoAlign/alignOffset", 0.1);
     //PID and movement
     private SmartDashboardNumber maxTranslationSpeed = new SmartDashboardNumber("AutoAlign/maxTranslationSpeed", .5);
     private SmartDashboardNumber maxRotationSpeed = new SmartDashboardNumber("AutoAlign/maxRotationSpeed", 3);
 
-    private SmartDashboardNumber thetaP = new SmartDashboardNumber("AutoAlign/Theta/thetaP", 9);
-    private SmartDashboardNumber thetaD = new SmartDashboardNumber("AutoAlign/Theta/thetaD", 0);
+    private SmartDashboardNumber thetaP = new SmartDashboardNumber("AutoAlign/Theta/thetaP", 6);
+    private SmartDashboardNumber thetaD = new SmartDashboardNumber("AutoAlign/Theta/thetaD", 0.3);
     private PIDController pidTheta = new PIDController(thetaP.getNumber(), 0, thetaD.getNumber());
+    private SmartDashboardNumber kS = new SmartDashboardNumber("AutoAlign/Theta/kS", 0);
     
     private SmartDashboardNumber xP = new SmartDashboardNumber("AutoAlign/X/xP", 1);
     private SmartDashboardNumber xD = new SmartDashboardNumber("AutoAlign/X/xD", 0);
@@ -64,6 +67,9 @@ public class AutoAlign extends SubsystemBase{
     private SmartDashboardNumber simY = new SmartDashboardNumber("AutoAlign/Sim/y", 0);
     private SmartDashboardNumber simTheta = new SmartDashboardNumber("AutoAlign/Sim/theta", 20);
 
+    //stupid 
+    int isRed = 1;
+    int isAuto = 0;
 
     //The target exists to be used in the methods here; it gets set in the autoAlignToTarget method and gets interfaced by the odometry logic in periodic.
     private int target = -1;
@@ -85,33 +91,37 @@ public class AutoAlign extends SubsystemBase{
     }
     
     private double getAnglePID(double distTheta){
-        return MathUtil.clamp(pidTheta.calculate(0,distTheta), -this.maxRotationSpeed.getNumber(),this.maxRotationSpeed.getNumber());
+        return MathUtil.clamp(pidTheta.calculate(0,distTheta+isRed*isAuto*(Math.PI/2 + offset.getNumber())), -this.maxRotationSpeed.getNumber(),this.maxRotationSpeed.getNumber());
     }
 
 
-    
-
     //sets the target for odometry, resets the PID to clear stored values when aligning to something new, activates PID until aligned or interrupted(if interrupted sets velocities to 0) 
     public Command autoAlignToTarget(boolean angleOnly){
-        return angleOnly ?
-            Commands.sequence(Commands.runOnce(() -> {}),
+        LED.autoAligning = true;
+        return angleOnly 
+            ? alignAngle()
+            : Commands.sequence(alignAngle(), 
+                Commands.sequence(Commands.runOnce(() -> {}),
+                    Commands.runOnce(() -> this.resetPID()),
+                    Commands.run(() -> this.alignX(), csd)
+                    .until(() -> this.alignedToTargetAngleOnly())).
+                    finallyDo(() -> stopAutoAlign())
+            );
+    }
+
+    public Command alignAngle(){
+        return
+        Commands.sequence(Commands.runOnce(() -> {}),
                 Commands.runOnce(() -> this.resetPID()),
                 Commands.run(() -> this.alignAngleOnly(), csd)
                 .until(() -> this.alignedToTargetAngleOnly())).
-                finallyDo(() -> stopAutoAlign())
-            :
-            Commands.sequence(Commands.runOnce(() -> {}),
-                Commands.runOnce(() -> this.resetPID()),
-                Commands.run(() -> this.align(), csd)
-                .until(() -> this.alignedToTarget())).
                 finallyDo(() -> stopAutoAlign());
     }
 
     
 
     public void stopAutoAlign(){
-        SmartDashboard.putBoolean("AutoAlign/accesed", false);
-        SmartDashboard.putBoolean("AutoAlign/alignsAngleOnly", false);
+        LED.autoAligning = false;
         csd.setControl(swerveRequest.withVelocityX(0).withVelocityY(0).withRotationalRate(0));
     }
 
@@ -123,13 +133,12 @@ public class AutoAlign extends SubsystemBase{
         }
         
         double thetaRadians = this.relativePose2d.getRotation().getRadians();
-        SmartDashboard.putBoolean("AutoAlign/alignsAngleOnly", true);
+        double anglePID = getAnglePID(thetaRadians);
+        double kS = this.kS.getNumber() * anglePID>0?1:-1; 
         csd.setControl(swerveRequest.
                         withVelocityX(0).
                         withVelocityY(0).
-                        withRotationalRate(getAnglePID(thetaRadians)));
-        SmartDashboard.putNumber("AutoAlign/commandedOmega", getAnglePID(thetaRadians));
-        SmartDashboard.putNumber("AutoAlign/measuredOmega", csd.getState().Speeds.omegaRadiansPerSecond);
+                        withRotationalRate(anglePID + kS));
     }
 
     //each tick this method runs while auto aligning. It takes in the dimensions boolean[], which has whether a certain component is aligning(true means aligning), and applies a request to the swerve if the cams have a valid robot pose.
@@ -144,10 +153,19 @@ public class AutoAlign extends SubsystemBase{
         SmartDashboard.putNumber("AutoAlign/measuredOmega", csd.getState().Speeds.omegaRadiansPerSecond);
     }
 
+    private void alignX(){
+        if(this.relativePose2d == null) return;
+        csd.setControl(swerveRequest.
+                        withVelocityX(getXPID(this.relativePose2d.getX())).
+                        withVelocityY(0).
+                        withRotationalRate(0));
+        
+    }
+
 
     public boolean alignedToTargetAngleOnly() {
         if(this.relativePose2d == null) return false;
-        return (Math.abs(this.relativePose2d.getRotation().getDegrees()) < this.rotationThreshold.getNumber()); 
+        return (Math.abs(this.relativePose2d.getRotation().getRadians()-isRed*isAuto*(Math.PI/2 + offset.getNumber())) < Units.degreesToRadians(this.rotationThreshold.getNumber())); 
     }
 
     public boolean alignedToTarget() {
@@ -184,7 +202,8 @@ public class AutoAlign extends SubsystemBase{
     public void periodic(){
         updatePID();
         this.target = (int) SmartDashboard.getNumber("Superstructure/dockTargetInt", -1);
-
+        isRed = SmartDashboard.getBoolean("Camera/is-red-alliance", false)?1:-1;
+        isAuto = SmartDashboard.getBoolean("Autos/isAuto", false)? 0:1;
         // Update odometry values
         Double distFromTarget = null;
         Double angleFromTarget = null;
@@ -200,7 +219,9 @@ public class AutoAlign extends SubsystemBase{
             this.relativePose2d = null;
         }
         else{
-            this.relativePose2d = new Pose2d(distFromTarget * Math.cos(angleFromTarget), distFromTarget * Math.sin(angleFromTarget), yaw);
+            Translation2d translationFromTarget = odometry.getRobotToTargetPosAllCams(target);
+            translationFromTarget = translationFromTarget.minus(new Translation2d(0.6, 0));
+            this.relativePose2d = new Pose2d(translationFromTarget, yaw);
         }
 
         // this.relativePose2d = target != -1 ? odometry.getRelativePosToTargetAllCams(target): null;
@@ -212,10 +233,11 @@ public class AutoAlign extends SubsystemBase{
             SmartDashboard.putNumber("AutoAlign/Relative-Y-from-Target", this.relativePose2d.getY());
             SmartDashboard.putNumber("AutoAlign/Relative-Theta-from-Target", this.relativePose2d.getRotation().getDegrees());
             SmartDashboard.putNumber("AutoAlign/Relative-Theta-from-Target-Radians", this.relativePose2d.getRotation().getRadians());
-            SmartDashboard.putBoolean("AutoAlign/alignedToTargetTheta", this.alignedToTargetAngleOnly());
             for(int i = 0; i<4; i++)
             SmartDashboard.putNumber("AutoAlign/TargetAngles/Relative-Angle-From-Target-" + i, odometry.get2dYawToTargetAllCams(i).getDegrees());
         }
+        else LED.autoAligning = false;
+        SmartDashboard.putBoolean("AutoAlign/alignedToTargetTheta", this.alignedToTargetAngleOnly());
 
     }
 

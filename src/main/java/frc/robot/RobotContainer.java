@@ -22,6 +22,7 @@ import frc.robot.subsystems.Autos;
 import frc.robot.subsystems.EndEffector;
 // import frc.robot.subsystems.EndEffectorPrototype;
 import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.LED;
 import frc.robot.subsystems.drivetrain.CommandSwerveDrivetrain;
 import frc.robot.subsystems.vision.Odometry;
 import redrocklib.logging.SmartDashboardNumber;
@@ -47,6 +48,7 @@ public class RobotContainer {
   private final Intake intake = Intake.getInstance();
   private final EndEffector endEffector = EndEffector.getInstance();
   private final Arm arm = Arm.getInstance();
+  private final LED led = LED.getInstance();
   private final Odometry odometry = Odometry.getInstance();
   private final AutoAlign autoAlign = AutoAlign.getInstance();
   // private final Autos auto = new Auto();
@@ -55,6 +57,7 @@ public class RobotContainer {
   private final SlewRateLimiter rateLimiterY = new SlewRateLimiter(3);
   private SmartDashboardNumber maxTranslationProportion = new SmartDashboardNumber("CommandSwerveDrivetrain/maxTranslationProportion", 1);
   private SmartDashboardNumber maxRotationProportion = new SmartDashboardNumber("CommandSwerveDrivetrain/maxRotationProportion", 2);
+  private SmartDashboardNumber zeroingOffset = new SmartDashboardNumber("CommandSwerveDrivetrain/zeroingOffset", 1);
   
   private final static Autos autos = Autos.getInstance();
   private SendableChooser<Command> chooser = new SendableChooser<>();
@@ -71,8 +74,17 @@ public class RobotContainer {
     chooser.setDefaultOption("noAuto", Commands.runOnce(() -> System.out.println("no auto")));
 
     chooser.addOption("testAuto", autos.testSlowAuto());
-    chooser.addOption("Blue2ShellAuto", autos.Blue2ShellAuto());
-    chooser.addOption("Red2ShellAuto", autos.Red2ShellAuto());
+    chooser.addOption("Blue2ShellNoAutoalignAuto", autos.Blue2ShellNoAutoAlignAuto());
+    chooser.addOption("Blue2ShellAuto", autos.blue2ShellAuto());
+    chooser.addOption("Red2ShellAuto", autos.red2ShellAuto());
+    chooser.addOption("Blue3ShellAuto", autos.blue3ShellAuto());
+    chooser.addOption("Red3ShellAuto", autos.red3ShellAuto());
+    chooser.addOption("BlueShelf1", autos.blueShelf1());
+    chooser.addOption("BlueShelf2", autos.blueShelf2());
+    chooser.addOption("BlueShelf3", autos.blueShelf3());
+    chooser.addOption("RedShelf1", autos.redShelf1());
+    chooser.addOption("RedShelf2", autos.redShelf2());
+    chooser.addOption("RedShelf3", autos.redShelf3());
 
     SmartDashboard.putData("Auto Chooser", chooser);
   }
@@ -82,28 +94,36 @@ public class RobotContainer {
     
     driveStick.rightStick().onTrue(Commands.runOnce(() ->csd.seedFieldCentric()));
 
-    driveStick.leftBumper().whileTrue(Commands.defer(() -> superstructure.fullAutoAlignCommand(), Set.of(csd))).onFalse(Commands.runOnce(()->{}, csd));
+    driveStick.leftBumper().whileTrue(Commands.defer(() -> superstructure.fullAutoAlignCommand(true), Set.of(csd))).onFalse(Commands.runOnce(()->{}, csd));
+    driveStick.leftBumper().onTrue(Commands.runOnce(() -> SmartDashboard.putBoolean("Autos/isAuto",false))).whileFalse(Commands.runOnce(()-> LED.autoAligning = false));
 
     // Drivestick bindings
     driveStick.rightTrigger(0.25) //Shoots with lerp
       .onTrue(
-        superstructure.endEffectStaticCommand())
-          // .onlyIf(() -> odometry.get2dDistToTargetAllCams(superstructure.getIntDockCol(superstructure.getDockColumn())) <= 5))
+        superstructure.endEffectCommandBoth())
       .onFalse(endEffector.stopEndEffectorCommand());
+
+    driveStick.rightTrigger(.25).onTrue(Commands.runOnce(()->LED.scoring = true)).onFalse(Commands.runOnce(()->LED.scoring = false));
     
     driveStick.leftTrigger(0.25)
       .onTrue(Commands.sequence(
         endEffector.shootTestCommand()
       ))
       .onFalse(endEffector.stopEndEffectorCommand());
+    
+    driveStick.povDown().onTrue(
+      Commands.sequence(
+        endEffector.outakeCommand(),
+        intake.reverseIntakeCommand()
+      )).onFalse(intake.stopIntakeCommand());
     driveStick.rightBumper()
-      .onTrue(Commands.sequence(
-        endEffector.runIntakeTestCommand(), 
-        intake.startIntakeCommand())
-      )
-      .onFalse(Commands.sequence(intake.stopIntakeCommand(), endEffector.stopEndEffectorCommand()));
-    driveStick.povDown().onTrue(intake.reverseIntakeCommand()).onFalse(intake.stopIntakeCommand());
-
+      .onTrue(endEffector.intakeCommand())
+      .onFalse(
+        Commands.sequence(
+          intake.stopIntakeCommand(),
+          endEffector.stopEndEffectorCommand()
+      ));
+    driveStick.rightBumper().onTrue(Commands.runOnce(()->LED.intaking = true)).onFalse(Commands.runOnce(()->LED.intaking = false));
     driveStick.x()
       .onTrue(arm.goToTestPosCommand());
     // driveStick.leftTrigger(0.25)
@@ -143,38 +163,21 @@ public class RobotContainer {
 	    .onTrue(superstructure.goToArmPosStaticCommand(RobotState.SHELF))
       .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_SHELL));
     mechStick.rightBumper()
-	    .onTrue(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_CELL))
-      .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTERMEDIATE));
+      .onTrue(superstructure.goToIntakePos())
+      .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_SHELL));
     mechStick.leftBumper()
-	    .onTrue(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_SHELL))
-      .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTERMEDIATE));
+	    .onTrue(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_CELL))
+      .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_SHELL));
 
-    mechStick.rightTrigger().onTrue(arm.zeroArmCommandMove());
-    mechStick.leftTrigger().onTrue(arm.goToTestPosCommand());
-    // mechStick.leftTrigger(0.25) 
-    //   .onTrue(
-    //     Commands.sequence(
-    //       superstructure.goToArmPosStaticCommand(RobotState.SOURCE_SHELL),
-    //       endEffector.intakeCommand()
-    //   ))
-    //   .onFalse(
-    //     Commands.sequence(
-    //       superstructure.goToArmPosStaticCommand(RobotState.INTERMEDIATE),
-    //       Commands.runOnce(() -> endEffector.stopEndEffectorCommand(), endEffector)
-    //     )   
-    //   );
-    // mechStick.rightTrigger(0.25) 
-    //   .onTrue(
-    //     Commands.sequence(
-    //       superstructure.goToArmPosStaticCommand(RobotState.SOURCE_CELL),
-    //       endEffector.intakeCommand()
-    //   ))
-    //   .onFalse(
-    //     Commands.sequence(
-    //       superstructure.goToArmPosStaticCommand(RobotState.INTERMEDIATE),
-    //       Commands.runOnce(() -> endEffector.stopEndEffectorCommand(), endEffector)
-    //     )   
-    //   ); 
+
+    mechStick.rightStick().onTrue(arm.zeroArmCommandMove());
+    // mechStick.leftTrigger().onTrue(arm.goToTestPosCommand());
+    mechStick.leftTrigger()
+	    .onTrue(superstructure.goToArmPosStaticCommand(RobotState.SOURCE_CELL))
+      .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_SHELL));
+    mechStick.rightTrigger()
+	    .onTrue(superstructure.goToArmPosStaticCommand(RobotState.SOURCE_SHELL))
+      .onFalse(superstructure.goToArmPosStaticCommand(RobotState.INTAKING_SHELL)); 
 	}
 
   private void configureTestBindings(){
@@ -219,7 +222,7 @@ public class RobotContainer {
   }
 
   public double smoothenDriverInput(double x, SlewRateLimiter rateLimiter){
-    x = MathUtil.applyDeadband(x, 0.1);
+    x = MathUtil.applyDeadband(x, 0.05);
     x = x*x*x*0.5 + x*0.5;
     return rateLimiter.calculate(x);
   }
