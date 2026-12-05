@@ -53,7 +53,7 @@ public class EndEffector extends SubsystemBase{
     private static SmartDashboardNumber lerpOffset = new SmartDashboardNumber("LERPTables/lerpOffset", 0);
     private static SmartDashboardNumber lerpL1Offset = new SmartDashboardNumber("LERPTables/lerpL1Offset", 0);
     private static SmartDashboardNumber lerpL2Offset = new SmartDashboardNumber("LERPTables/lerpL2Offset", 0);
-    private static SmartDashboardNumber lerpL3Offset = new SmartDashboardNumber("LERPTables/lerpL3Offset", 0);
+    private static SmartDashboardNumber lerpL3Offset = new SmartDashboardNumber("LERPTables/lerpL3Offset", -50);
 
     private boolean accessedSpeed = false;
 

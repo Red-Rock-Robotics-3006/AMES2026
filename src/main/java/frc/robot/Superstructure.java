@@ -82,7 +82,7 @@ public class Superstructure extends SubsystemBase{
     SmartDashboardNumber intakingVel = new SmartDashboardNumber("EndEffectorSpeeds/intakingVel", -1200);
     SmartDashboardNumber intakingCellVel = new SmartDashboardNumber("EndEffectorSpeeds/intakingCellVel", 0);//TODO
     SmartDashboardNumber intakingShellVel = new SmartDashboardNumber("EndEffectorSpeeds/intakingShellVel", 0);//TODO
-    SmartDashboardNumber scoreShelfVel = new SmartDashboardNumber("EndEffectorSpeeds/scoreShelfVel", 400);//TODO
+    SmartDashboardNumber scoreShelfVel = new SmartDashboardNumber("EndEffectorSpeeds/scoreShelfVel", 350);//TODO
     SmartDashboardNumber intakeCellSourceVel = new SmartDashboardNumber("EndEffectorSpeeds/intakeCellSourceVel", -200);//TODO
     SmartDashboardNumber intakeShellSourceVel = new SmartDashboardNumber("EndEffectorSpeeds/intakeShellSourceVel", -200);//TODO
 
