@@ -33,13 +33,13 @@ public class AutoAlign extends SubsystemBase{
     
     private Field2d field2d = new Field2d();
     
-    SmartDashboardNumber offset = new SmartDashboardNumber("AutoAlign/alignOffset", 0.1);
+    SmartDashboardNumber offset = new SmartDashboardNumber("AutoAlign/alignOffset", 0.0);
     //PID and movement
     private SmartDashboardNumber maxTranslationSpeed = new SmartDashboardNumber("AutoAlign/maxTranslationSpeed", .5);
     private SmartDashboardNumber maxRotationSpeed = new SmartDashboardNumber("AutoAlign/maxRotationSpeed", 3);
 
-    private SmartDashboardNumber thetaP = new SmartDashboardNumber("AutoAlign/Theta/thetaP", 6);
-    private SmartDashboardNumber thetaD = new SmartDashboardNumber("AutoAlign/Theta/thetaD", 0.3);
+    private SmartDashboardNumber thetaP = new SmartDashboardNumber("AutoAlign/Theta/thetaP", 20);
+    private SmartDashboardNumber thetaD = new SmartDashboardNumber("AutoAlign/Theta/thetaD", 1);
     private PIDController pidTheta = new PIDController(thetaP.getNumber(), 0, thetaD.getNumber());
     private SmartDashboardNumber kS = new SmartDashboardNumber("AutoAlign/Theta/kS", 0);
     
@@ -53,7 +53,7 @@ public class AutoAlign extends SubsystemBase{
 
     //Alignment Thresholds
     private SmartDashboardNumber translationThreshold = new SmartDashboardNumber("AutoAlign/translationThreshold", 0.5);
-    private SmartDashboardNumber rotationThreshold = new SmartDashboardNumber("AutoAlign/rotationThreshold", 0.5);
+    private SmartDashboardNumber rotationThreshold = new SmartDashboardNumber("AutoAlign/rotationThreshold", 4);
     
     //Interfacing with CSD, this is a robot centric pose because this uses 2d tracking
     private final SwerveRequest.RobotCentric swerveRequest = new SwerveRequest.RobotCentric();
@@ -165,7 +165,7 @@ public class AutoAlign extends SubsystemBase{
 
     public boolean alignedToTargetAngleOnly() {
         if(this.relativePose2d == null) return false;
-        return (Math.abs(this.relativePose2d.getRotation().getRadians()-isRed*isAuto*(Math.PI/2 + offset.getNumber())) < Units.degreesToRadians(this.rotationThreshold.getNumber())); 
+        return (Math.abs(this.relativePose2d.getRotation().getRadians()+isRed*isAuto*(Math.PI/2 + offset.getNumber())) < Units.degreesToRadians(this.rotationThreshold.getNumber())); 
     }
 
     public boolean alignedToTarget() {

@@ -26,7 +26,7 @@ public class Autos {
     // private final AutoFactory factory;
 
 
-    private SmartDashboardNumber waitShootSec = new SmartDashboardNumber("Autos/shoot-wait", 0.1);
+    private SmartDashboardNumber waitShootSec = new SmartDashboardNumber("Autos/shoot-wait", 0.5);
     private SmartDashboardNumber waitIntakeSec = new SmartDashboardNumber("Autos/shoot-wait", 3);
 
 
@@ -359,12 +359,21 @@ public class Autos {
                 csd.followTrajectoryCmd("RShelf1", 0)
             ),
             
+            Commands.waitSeconds(0.1),
             Commands.deadline(
                 Commands.waitSeconds(waitShootSec.getNumber()),
                 csd.stopCommand(),
                 superstructure.endEffectCommandBoth() 
             ),
-            endEffector.stopEndEffectorCommand()
+            endEffector.stopEndEffectorCommand(),
+
+            Commands.parallel(
+                superstructure.goToArmPosStaticCommand(RobotState.SHELF),
+                csd.followTrajectoryCmd("RShelf1", 1)
+            ),
+
+            csd.stopCommand().withTimeout(0.1),
+            Commands.runOnce(() ->csd.seedFieldCentric())
         );
     }
 
@@ -376,12 +385,21 @@ public class Autos {
                 csd.followTrajectoryCmd("RShelf2", 0)
             ),
             
+            Commands.waitSeconds(0.1),
             Commands.deadline(
                 Commands.waitSeconds(waitShootSec.getNumber()),
                 csd.stopCommand(),
                 superstructure.endEffectCommandBoth() 
             ),
-            endEffector.stopEndEffectorCommand()
+            endEffector.stopEndEffectorCommand(),
+
+            Commands.parallel(
+                superstructure.goToArmPosStaticCommand(RobotState.SHELF),
+                csd.followTrajectoryCmd("RShelf2", 1)
+            ),
+
+            csd.stopCommand().withTimeout(0.1),
+            Commands.runOnce(() ->csd.seedFieldCentric())
         );
     }
 
@@ -393,12 +411,47 @@ public class Autos {
                 csd.followTrajectoryCmd("RShelf3", 0)
             ),
             
+            Commands.waitSeconds(0.1),
             Commands.deadline(
                 Commands.waitSeconds(waitShootSec.getNumber()),
                 csd.stopCommand(),
                 superstructure.endEffectCommandBoth() 
             ),
-            endEffector.stopEndEffectorCommand()
+            endEffector.stopEndEffectorCommand(),
+
+            Commands.parallel(
+                superstructure.goToArmPosStaticCommand(RobotState.SHELF),
+                csd.followTrajectoryCmd("RShelf3", 1)
+            ),
+
+            csd.stopCommand().withTimeout(0.1),
+            Commands.runOnce(() ->csd.seedFieldCentric())
+        );
+    }
+
+    public Command redLeftStartShelf1(){
+        return Commands.sequence(
+
+            Commands.parallel(
+                superstructure.goToArmPosStaticCommand(RobotState.SHELF),
+                csd.followTrajectoryCmd("RLStartShelf1", 0)
+            ),
+            
+            Commands.waitSeconds(0.1),
+            Commands.deadline(
+                Commands.waitSeconds(waitShootSec.getNumber()),
+                csd.stopCommand(),
+                superstructure.endEffectCommandBoth() 
+            ),
+            endEffector.stopEndEffectorCommand(),
+
+            Commands.parallel(
+                superstructure.goToArmPosStaticCommand(RobotState.SHELF),
+                csd.followTrajectoryCmd("RLStartShelf1", 1)
+            ),
+
+            csd.stopCommand().withTimeout(0.1),
+            Commands.runOnce(() ->csd.seedFieldCentric())
         );
     }
 
@@ -423,7 +476,7 @@ public class Autos {
                 csd.followTrajectoryCmd("BShelf1", 1)
             ),
 
-            csd.stopCommand().withTimeout(0.5),
+            csd.stopCommand().withTimeout(0.1),
             Commands.runOnce(() ->csd.seedFieldCentric())
         );
     }
@@ -436,12 +489,21 @@ public class Autos {
                 csd.followTrajectoryCmd("BShelf2", 0)
             ),
             
+            Commands.waitSeconds(0.1),
             Commands.deadline(
                 Commands.waitSeconds(waitShootSec.getNumber()),
                 csd.stopCommand(),
                 superstructure.endEffectCommandBoth() 
             ),
-            endEffector.stopEndEffectorCommand()
+            endEffector.stopEndEffectorCommand(),
+
+            Commands.parallel(
+                superstructure.goToArmPosStaticCommand(RobotState.SHELF),
+                csd.followTrajectoryCmd("BShelf2", 1)
+            ),
+
+            csd.stopCommand().withTimeout(0.1),
+            Commands.runOnce(() ->csd.seedFieldCentric())
         );
     }
     public Command blueShelf3(){
@@ -452,12 +514,47 @@ public class Autos {
                 csd.followTrajectoryCmd("BShelf3", 0)
             ),
             
+            Commands.waitSeconds(0.1),
             Commands.deadline(
                 Commands.waitSeconds(waitShootSec.getNumber()),
                 csd.stopCommand(),
                 superstructure.endEffectCommandBoth() 
             ),
-            endEffector.stopEndEffectorCommand()
+            endEffector.stopEndEffectorCommand(),
+
+            Commands.parallel(
+                superstructure.goToArmPosStaticCommand(RobotState.SHELF),
+                csd.followTrajectoryCmd("BShelf3", 1)
+            ),
+
+            csd.stopCommand().withTimeout(0.1),
+            Commands.runOnce(() ->csd.seedFieldCentric())
+        );
+    }
+
+    public Command blueLeftStartShelf1(){
+        return Commands.sequence(
+
+            Commands.parallel(
+                superstructure.goToArmPosStaticCommand(RobotState.SHELF),
+                csd.followTrajectoryCmd("BLStartShelf1", 0)
+            ),
+            
+            Commands.waitSeconds(0.1),
+            Commands.deadline(
+                Commands.waitSeconds(waitShootSec.getNumber()),
+                csd.stopCommand(),
+                superstructure.endEffectCommandBoth() 
+            ),
+            endEffector.stopEndEffectorCommand(),
+
+            Commands.parallel(
+                superstructure.goToArmPosStaticCommand(RobotState.SHELF),
+                csd.followTrajectoryCmd("BLStartShelf1", 1)
+            ),
+
+            csd.stopCommand().withTimeout(0.1),
+            Commands.runOnce(() ->csd.seedFieldCentric())
         );
     }
 

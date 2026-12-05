@@ -107,9 +107,14 @@ public class LED extends SubsystemBase{
         setLights(col2);
     }
 
-    public void rainbow(){
+    public void rainbowRed(){
         for(int i = 0; i<buffer.getLength(); i++){
             buffer.setHSV(i, (loopControl+(i*180/buffer.getLength()))%180, 255, 255);
+        }
+    }
+    public void rainbowBlue(){
+        for(int i = 0; i<buffer.getLength(); i++){
+            buffer.setHSV(i, (loopControl+(i*180/buffer.getLength()))%30+100, 255, 255);
         }
     }
 
@@ -120,7 +125,8 @@ public class LED extends SubsystemBase{
         aligned = SmartDashboard.getBoolean("AutoAlign/alignedToTargetTheta", false);
         hasShell = EndEffector.getHasShell();
         SmartDashboard.putBoolean("EndEffector/hasShell", hasShell);
-        rainbow();
+        if(SmartDashboard.getBoolean("Camera/is-red-alliance", true))rainbowRed();
+        else rainbowBlue();
         if(intaking) setLights(ORANGE);
         if(hasShell) setLights(BLUE);
         if(autoAligning) blink(WHITE, BLACK,(int) blinkFreq.getNumber());
