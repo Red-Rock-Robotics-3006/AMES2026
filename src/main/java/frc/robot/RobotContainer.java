@@ -55,8 +55,8 @@ public class RobotContainer {
   private final SwerveRequest.FieldCentric csdRequest = new SwerveRequest.FieldCentric().withDeadband(0.1);
   private final SlewRateLimiter rateLimiterX = new SlewRateLimiter(3);
   private final SlewRateLimiter rateLimiterY = new SlewRateLimiter(3);
-  private SmartDashboardNumber maxTranslationProportion = new SmartDashboardNumber("CommandSwerveDrivetrain/maxTranslationProportion", 1);
-  private SmartDashboardNumber maxRotationProportion = new SmartDashboardNumber("CommandSwerveDrivetrain/maxRotationProportion", 2);
+  private SmartDashboardNumber maxTranslationProportion = new SmartDashboardNumber("CommandSwerveDrivetrain/maxTranslationProportion", 4);
+  private SmartDashboardNumber maxRotationProportion = new SmartDashboardNumber("CommandSwerveDrivetrain/maxRotationProportion", 3.3);
   private SmartDashboardNumber zeroingOffset = new SmartDashboardNumber("CommandSwerveDrivetrain/zeroingOffset", 1);
   
   private final static Autos autos = Autos.getInstance();
@@ -82,9 +82,11 @@ public class RobotContainer {
     chooser.addOption("BlueShelf1", autos.blueShelf1());
     chooser.addOption("BlueShelf2", autos.blueShelf2());
     chooser.addOption("BlueShelf3", autos.blueShelf3());
+    chooser.addOption("BlueLeftStartShelf1", autos.blueLeftStartShelf1());
     chooser.addOption("RedShelf1", autos.redShelf1());
     chooser.addOption("RedShelf2", autos.redShelf2());
     chooser.addOption("RedShelf3", autos.redShelf3());
+    chooser.addOption("RedLeftStartShelf1", autos.redLeftStartShelf1());
 
     SmartDashboard.putData("Auto Chooser", chooser);
   }

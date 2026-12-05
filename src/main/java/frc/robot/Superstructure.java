@@ -423,9 +423,10 @@ public class Superstructure extends SubsystemBase{
             ?odometry.get2dDistToTargetAllCams(this.getIntDockCol(dockColumnTarget)) == null
                 ? -1
                 : odometry.get2dDistToTargetAllCams(this.getIntDockCol(dockColumnTarget))
-                :-1;
+            :-1;
         SmartDashboard.putNumber("Superstructure/distanceFromTarget", distanceFromTarget);
         SmartDashboard.putString("Superstructure/wantedState", this.wantedState.toString());
+        SmartDashboard.putString("Superstructure/DockTarget", this.dockColumnTarget.toString());
         //used to check when new button has been pressed and runs a command scheduler
         // if(lastState == null || wantedState != lastState){
         //     lastState = wantedState;
