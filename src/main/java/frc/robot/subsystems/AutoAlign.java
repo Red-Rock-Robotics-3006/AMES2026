@@ -38,10 +38,10 @@ public class AutoAlign extends SubsystemBase{
     private SmartDashboardNumber maxTranslationSpeed = new SmartDashboardNumber("AutoAlign/maxTranslationSpeed", .5);
     private SmartDashboardNumber maxRotationSpeed = new SmartDashboardNumber("AutoAlign/maxRotationSpeed", 3);
 
-    private SmartDashboardNumber thetaP = new SmartDashboardNumber("AutoAlign/Theta/thetaP", 20);
+    private SmartDashboardNumber thetaP = new SmartDashboardNumber("AutoAlign/Theta/thetaP", 15);
     private SmartDashboardNumber thetaD = new SmartDashboardNumber("AutoAlign/Theta/thetaD", 1);
     private PIDController pidTheta = new PIDController(thetaP.getNumber(), 0, thetaD.getNumber());
-    private SmartDashboardNumber kS = new SmartDashboardNumber("AutoAlign/Theta/kS", 0);
+    private SmartDashboardNumber kS = new SmartDashboardNumber("AutoAlign/Theta/kS", 0.5);
     
     private SmartDashboardNumber xP = new SmartDashboardNumber("AutoAlign/X/xP", 1);
     private SmartDashboardNumber xD = new SmartDashboardNumber("AutoAlign/X/xD", 0);

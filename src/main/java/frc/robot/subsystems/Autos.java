@@ -463,7 +463,7 @@ public class Autos {
                 csd.followTrajectoryCmd("BShelf1", 0)
             ),
             
-            Commands.waitSeconds(0.1),
+            Commands.waitSeconds(1),
             Commands.deadline(
                 Commands.waitSeconds(waitShootSec.getNumber()),
                 csd.stopCommand(),
@@ -540,7 +540,7 @@ public class Autos {
                 csd.followTrajectoryCmd("BLStartShelf1", 0)
             ),
             
-            Commands.waitSeconds(0.1),
+            Commands.waitSeconds(1),
             Commands.deadline(
                 Commands.waitSeconds(waitShootSec.getNumber()),
                 csd.stopCommand(),
